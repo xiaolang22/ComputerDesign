@@ -1,0 +1,26 @@
+package com.servlet;
+
+import com.service.DeviceService;
+import com.util.ResponseUtil;
+import com.util.ServiceFactory;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServlet;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+
+public class DeviceServlet extends HttpServlet {
+
+    private DeviceService deviceService;
+
+    @Override
+    public void init() throws ServletException {
+        deviceService = ServiceFactory.getInstance(getServletContext()).getDeviceService();
+    }
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        ResponseUtil.writeSuccess(response, "获取设备列表成功", deviceService.listDevices());
+    }
+}
