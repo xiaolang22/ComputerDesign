@@ -1,5 +1,6 @@
 package com.computerdesign.app.service;
 
+import com.computerdesign.app.model.AppState;
 import com.computerdesign.app.model.AlarmRecord;
 import com.computerdesign.app.model.AlarmReview;
 import com.computerdesign.app.model.Device;
@@ -12,27 +13,46 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Service
 public class CoreService {
 
-    private final AtomicLong userIdGen = new AtomicLong(1);
-    private final AtomicLong alarmIdGen = new AtomicLong(1);
-    private final AtomicLong reviewIdGen = new AtomicLong(1);
+    private final StateStore stateStore;
 
     private final Map<String, User> users = new ConcurrentHashMap<>();
     private final Map<String, Long> sessions = new ConcurrentHashMap<>();
     private final List<Device> devices = new ArrayList<>();
     private final List<AlarmRecord> alarms = new ArrayList<>();
     private final List<AlarmReview> reviews = new ArrayList<>();
+    private long userIdSeq = 1L;
+    private long alarmIdSeq = 1L;
+    private long frameIdSeq = 9000L;
+    private long reviewIdSeq = 1L;
 
-    public CoreService() {
+    public CoreService(StateStore stateStore) {
+        this.stateStore = stateStore;
+        AppState state = stateStore.load();
+        if (state == null) {
+            seedDefaults();
+            persist();
+        } else {
+            userIdSeq = state.getUserIdSeq();
+            alarmIdSeq = state.getAlarmIdSeq();
+            reviewIdSeq = state.getReviewIdSeq();
+            devices.addAll(state.getDevices());
+            alarms.addAll(state.getAlarms());
+            reviews.addAll(state.getReviews());
+            frameIdSeq = 9000L + alarms.size();
+            state.getUsers().forEach(user -> users.put(user.username(), user));
+        }
+    }
+
+    private void seedDefaults() {
         devices.add(new Device(1L, "USB-CAM-01", "online"));
         devices.add(new Device(2L, "USB-CAM-02", "offline"));
 
         alarms.add(new AlarmRecord(
-                alarmIdGen.getAndIncrement(),
+                alarmIdSeq++,
                 LocalDateTime.now().minusMinutes(2),
                 1L,
                 "USB-CAM-01",
@@ -44,16 +64,29 @@ public class CoreService {
         ));
     }
 
-    public User register(String username, String password) {
+    private synchronized void persist() {
+        AppState state = new AppState();
+        state.setUserIdSeq(userIdSeq);
+        state.setAlarmIdSeq(alarmIdSeq);
+        state.setReviewIdSeq(reviewIdSeq);
+        state.setUsers(new ArrayList<>(users.values()));
+        state.setDevices(new ArrayList<>(devices));
+        state.setAlarms(new ArrayList<>(alarms));
+        state.setReviews(new ArrayList<>(reviews));
+        stateStore.save(state);
+    }
+
+    public synchronized User register(String username, String password) {
         if (users.containsKey(username)) {
             throw new IllegalArgumentException("用户名已存在");
         }
-        User user = new User(userIdGen.getAndIncrement(), username, password);
+        User user = new User(userIdSeq++, username, password);
         users.put(username, user);
+        persist();
         return user;
     }
 
-    public String login(String username, String password) {
+    public synchronized String login(String username, String password) {
         User user = users.get(username);
         if (user == null || !user.password().equals(password)) {
             throw new IllegalArgumentException("用户名或密码错误");
@@ -63,38 +96,39 @@ public class CoreService {
         return token;
     }
 
-    public List<Device> listDevices() {
+    public synchronized List<Device> listDevices() {
         return List.copyOf(devices);
     }
 
-    public List<AlarmRecord> listAlarms() {
+    public synchronized List<AlarmRecord> listAlarms() {
         return List.copyOf(alarms);
     }
 
-    public AlarmRecord createMockAlarm(Long userId) {
+    public synchronized AlarmRecord createMockAlarm(Long userId) {
         AlarmRecord alarm = new AlarmRecord(
-                alarmIdGen.getAndIncrement(),
+                alarmIdSeq++,
                 LocalDateTime.now(),
                 userId,
                 "USB-CAM-01",
-                10000L + alarmIdGen.get(),
+            frameIdSeq++,
                 "clips/mock.mp4",
                 "x:120,y:95,w:70,h:55",
                 0.87,
                 "PENDING"
         );
         alarms.add(alarm);
+        persist();
         return alarm;
     }
 
-    public AlarmReview reviewAlarm(Long alarmId, Long userId, boolean correct, String comment) {
+    public synchronized AlarmReview reviewAlarm(Long alarmId, Long userId, boolean correct, String comment) {
         boolean exists = alarms.stream().anyMatch(a -> a.id().equals(alarmId));
         if (!exists) {
             throw new IllegalArgumentException("报警记录不存在");
         }
 
         AlarmReview review = new AlarmReview(
-                reviewIdGen.getAndIncrement(),
+                reviewIdSeq++,
                 userId,
                 alarmId,
                 correct,
@@ -102,6 +136,7 @@ public class CoreService {
                 LocalDateTime.now()
         );
         reviews.add(review);
+        persist();
         return review;
     }
 

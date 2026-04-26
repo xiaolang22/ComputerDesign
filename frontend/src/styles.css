@@ -95,6 +95,75 @@ body {
   gap: 14px;
 }
 
+.auth-login .auth-card {
+  border-color: rgba(94, 145, 255, 0.35);
+}
+
+.auth-register .auth-card {
+  border-color: rgba(45, 212, 191, 0.45);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0 0 1px rgba(45, 212, 191, 0.12);
+}
+
+.auth-hero {
+  display: grid;
+  gap: 10px;
+}
+
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.mode-switch button {
+  background: rgba(10, 22, 44, 0.52);
+  border-color: rgba(145, 186, 255, 0.45);
+}
+
+.mode-active {
+  background: linear-gradient(135deg, #1274ff, #0fc4e7);
+  border-color: rgba(95, 227, 255, 0.8);
+  box-shadow: 0 0 0 3px rgba(58, 167, 255, 0.16);
+}
+
+.mode-inactive {
+  opacity: 0.8;
+}
+
+.mode-panel {
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid rgba(145, 186, 255, 0.25);
+  background: rgba(8, 16, 34, 0.42);
+}
+
+.mode-title {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.mode-desc {
+  color: var(--text-dim);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.mode-login .mode-panel {
+  border-color: rgba(94, 145, 255, 0.28);
+}
+
+.mode-register .mode-panel {
+  border-color: rgba(45, 212, 191, 0.38);
+}
+
+.mode-register .hint {
+  color: #7ff4d7;
+}
+
+.mode-login .hint {
+  color: #a6d0ff;
+}
+
 .brand-badge {
   margin: 0;
   width: fit-content;

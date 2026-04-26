@@ -1,20 +1,3 @@
-# Java/Tomcat build outputs
-Code/Server/web/WEB-INF/classes/*
-!Code/Server/web/WEB-INF/classes/.gitkeep
-
-# Runtime uploads
-Code/Server/web/uploads/*
-!Code/Server/web/uploads/.gitkeep
-
-# Runtime data (keep placeholder only)
-Code/Server/data/*
-!Code/Server/data/.gitkeep
-
-# Logs and temp files
-*.log
-*.tmp
-*.bak
-
 # OS
 .DS_Store
 Thumbs.db
@@ -31,3 +14,7 @@ frontend/tsconfig.tsbuildinfo
 
 # Java
 backend/target/
+backend/data/
+
+# Logs
+*.log
