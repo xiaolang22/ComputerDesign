@@ -1,4 +1,5 @@
 @echo off
+chcp 65001 >nul
 echo ========================================
 echo Deploying ComputerDesign Server to Tomcat
 echo ========================================
@@ -9,6 +10,20 @@ set WEB_DIR=%PROJECT_ROOT%\web
 set DATA_DIR=%PROJECT_ROOT%\data
 set APP_NAME=ComputerDesign
 set TOMCAT_APP_DIR=%CATALINA_HOME%\webapps\%APP_NAME%
+
+rem ─── 配置 YOLO 检测所用的 conda 环境 ───
+set CONDA_ENV_FILE=%WEB_DIR%\detection\conda_env.txt
+if exist "%CONDA_ENV_FILE%" (
+    set /p OLD_ENV=<"%CONDA_ENV_FILE%"
+    echo 上次配置的 conda 环境: %OLD_ENV%
+)
+set /p NEW_ENV=请输入 conda 虚拟环境名称（用于 YOLO 检测，直接回车使用上次配置）:
+if not "%NEW_ENV%"=="" (
+    echo %NEW_ENV%> "%CONDA_ENV_FILE%"
+    echo 已更新 conda 环境配置: %NEW_ENV%
+) else if exist "%CONDA_ENV_FILE%" (
+    echo 沿用上次配置
+)
 
 rem 检查 Tomcat 目录是否存在
 if not exist "%CATALINA_HOME%" (
@@ -40,9 +55,14 @@ xcopy "%WEB_DIR%\*" "%TOMCAT_APP_DIR%\" /E /I /Y /Q
 echo Copying data directory...
 xcopy "%DATA_DIR%" "%TOMCAT_APP_DIR%\data\" /E /I /Y /Q
 
-rem 确保 uploads 目录存在（用于存放上传的 CV）
+rem 确保 uploads 目录存在（用于存放上传的视频）
 if not exist "%TOMCAT_APP_DIR%\uploads" (
     mkdir "%TOMCAT_APP_DIR%\uploads"
+)
+
+rem 确保检测结果目录存在
+if not exist "%TOMCAT_APP_DIR%\data\detections" (
+    mkdir "%TOMCAT_APP_DIR%\data\detections"
 )
 
 rem 删除本地的 classes 文件夹（避免提交到 Git 或残留）

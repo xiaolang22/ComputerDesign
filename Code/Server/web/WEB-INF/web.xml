@@ -80,7 +80,7 @@
         <url-pattern>/api/alarms/review</url-pattern>
     </servlet-mapping>
 
-    <!-- 实时视频数据 -->
+    <!-- 实时视频数据（保留原有 mock 接口） -->
     <servlet>
         <servlet-name>VideoRealtimeServlet</servlet-name>
         <servlet-class>com.servlet.VideoRealtimeServlet</servlet-class>
@@ -88,5 +88,33 @@
     <servlet-mapping>
         <servlet-name>VideoRealtimeServlet</servlet-name>
         <url-pattern>/api/video/realtime</url-pattern>
+    </servlet-mapping>
+
+    <!-- 视频文件流式传输 -->
+    <servlet>
+        <servlet-name>VideoStreamServlet</servlet-name>
+        <servlet-class>com.servlet.VideoStreamServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>VideoStreamServlet</servlet-name>
+        <url-pattern>/api/video/stream</url-pattern>
+    </servlet-mapping>
+
+    <!-- 视频目标检测 -->
+    <servlet>
+        <servlet-name>DetectionServlet</servlet-name>
+        <servlet-class>com.servlet.DetectionServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>DetectionServlet</servlet-name>
+        <url-pattern>/api/detect</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>DetectionServlet</servlet-name>
+        <url-pattern>/api/detect/videos</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>DetectionServlet</servlet-name>
+        <url-pattern>/api/detect/status</url-pattern>
     </servlet-mapping>
 </web-app>

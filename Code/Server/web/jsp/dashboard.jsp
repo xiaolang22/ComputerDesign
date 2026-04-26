@@ -24,14 +24,27 @@
 
     <section class="dash-grid">
         <section class="panel panel-video">
-            <h2>实时视频流</h2>
-            <div class="video-stage">
-                <div class="scan-line"></div>
-                <div class="live-pill">LIVE</div>
-                <div class="target-box"></div>
-                <p class="video-url">流地址: <span id="streamUrl">/mock/video/live</span></p>
+            <h2>实时视频流与目标检测</h2>
+            <div class="video-stage" id="videoStage">
+                <div class="video-player-wrap">
+                    <div class="scan-line"></div>
+                    <div class="live-pill" id="livePill">LIVE</div>
+                    <video id="videoPlayer" class="video-player" preload="auto" playsinline></video>
+                    <canvas id="detectionCanvas" class="detection-canvas"></canvas>
+                </div>
+                <div class="video-controls">
+                    <select id="videoSelector" class="video-selector">
+                        <option value="">— 选择视频 —</option>
+                    </select>
+                    <button id="detectButton" type="button" class="btn-ghost btn-sm">运行检测</button>
+                    <span id="videoStatus" class="video-status"></span>
+                </div>
             </div>
-            <p class="muted">检测结果: <span id="detectionText">等待检测结果</span></p>
+            <div class="video-info">
+                <span>分辨率: <span id="videoResolution">—</span></span>
+                <span>时长: <span id="videoDuration">—</span></span>
+                <span>检测结果: <span id="detectionText">等待检测</span></span>
+            </div>
         </section>
 
         <section class="panel panel-device">
