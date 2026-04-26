@@ -1,6 +1,6 @@
 @echo off
 echo ========================================
-echo Compiling TA Recruitment System
+echo Compiling ComputerDesign Server
 echo ========================================
 
 rem 设置项目根目录（脚本所在目录的上一级）

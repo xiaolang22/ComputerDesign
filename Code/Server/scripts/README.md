@@ -8,7 +8,7 @@
 - 需要设置CATALINA_HOME系统环境变量，变量值为Tomcat解压根目录的路径，例如 `D:\workspace\network_programming\Tomcat-10.1.49`
 - 设置完成后运行`deploy.bat`即可完成一键部署
 - 通过运行Tomcat的启动脚本，启动Tomcat
-- 在浏览器输入对应网址即可测试
+- 在浏览器访问`http://localhost:8080/ComputerDesign/`即可测试
 
 ## 代码开发与部署工作流
 代码开发与部署测试应独立进行，代码开发工作在本地工作空间文件夹进行，代码部署过程产生的文件变动仅涉及Tomcat文件夹

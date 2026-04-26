@@ -1,13 +1,14 @@
 @echo off
 echo ========================================
-echo Deploying TA Recruitment System to Tomcat
+echo Deploying ComputerDesign Server to Tomcat
 echo ========================================
 
 rem 获取项目根目录
 set PROJECT_ROOT=%~dp0..
 set WEB_DIR=%PROJECT_ROOT%\web
 set DATA_DIR=%PROJECT_ROOT%\data
-set TOMCAT_APP_DIR=%CATALINA_HOME%\webapps\TA_Recruitment
+set APP_NAME=ComputerDesign
+set TOMCAT_APP_DIR=%CATALINA_HOME%\webapps\%APP_NAME%
 
 rem 检查 Tomcat 目录是否存在
 if not exist "%CATALINA_HOME%" (
@@ -52,5 +53,5 @@ if exist "%LOCAL_CLASSES_DIR%" (
 )
 
 echo [SUCCESS] Deployment finished.
-echo You can now start Tomcat and visit: http://localhost:8080/TA_Recruitment/
+echo You can now start Tomcat and visit: http://localhost:8080/%APP_NAME%/
 pause
