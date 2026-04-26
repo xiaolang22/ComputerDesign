@@ -14,3 +14,20 @@ Code/Server/data/*
 *.log
 *.tmp
 *.bak
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Node
+frontend/node_modules/
+frontend/node/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+
+# Java
+backend/target/
