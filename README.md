@@ -24,13 +24,16 @@
 
 ```text
 ComputerDesign/
-├─ backend/    # 后端工程（Maven）
-└─ frontend/   # 前端工程（React + Vite）
+├─ Code/
+│  └─ Server/
+│     ├─ backend/    # 后端工程（Maven）
+│     └─ frontend/   # 前端工程（React + Vite）
+└─ docs/
 ```
 
 ## 启动方式（一条命令）
 
-进入 `backend` 目录执行：
+进入 `Code/Server/backend` 目录执行：
 
 ```powershell
 mvn jetty:run

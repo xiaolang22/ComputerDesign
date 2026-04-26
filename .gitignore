@@ -7,13 +7,14 @@ Thumbs.db
 .idea/
 
 # Node
-frontend/node_modules/
-frontend/node/
-frontend/dist/
-frontend/tsconfig.tsbuildinfo
+Code/Server/frontend/node_modules/
+Code/Server/frontend/node/
+Code/Server/frontend/dist/
+Code/Server/frontend/tsconfig.tsbuildinfo
 
 # Java
-backend/target/
+Code/Server/backend/target/
+Code/Server/backend/data/
 
 # Logs
 *.log
