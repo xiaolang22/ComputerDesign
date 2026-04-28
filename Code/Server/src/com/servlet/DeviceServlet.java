@@ -1,5 +1,6 @@
 package com.servlet;
 
+import com.dto.DeviceConfigUpdateRequest;
 import com.service.DeviceService;
 import com.util.ResponseUtil;
 import com.util.ServiceFactory;
@@ -22,5 +23,25 @@ public class DeviceServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         ResponseUtil.writeSuccess(response, "获取设备列表成功", deviceService.listDevices());
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        try {
+            DeviceConfigUpdateRequest req = ResponseUtil.readJson(request, DeviceConfigUpdateRequest.class);
+            ResponseUtil.writeSuccess(
+                    response,
+                    "设备参数更新成功",
+                    deviceService.updateDeviceConfig(
+                            req.getDeviceId(),
+                            req.getConsecutiveFrameThreshold(),
+                            req.getConfidenceThreshold(),
+                            req.getAlarmIntervalSeconds()
+                    )
+            );
+        } catch (IllegalArgumentException e) {
+            ResponseUtil.writeFail(response, 400, e.getMessage());
+        }
     }
 }

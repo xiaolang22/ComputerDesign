@@ -38,6 +38,35 @@ public class AlarmService {
         return alarmDao.save(alarm);
     }
 
+    public AlarmRecord createDetectedAlarm(Long userId, String deviceName, Long frameNo,
+                                           String clipPath, String leakRegion, double confidence) {
+        if (frameNo == null) {
+            throw new IllegalArgumentException("帧号不能为空");
+        }
+        if (deviceName == null || deviceName.isBlank()) {
+            throw new IllegalArgumentException("设备名称不能为空");
+        }
+        if (clipPath == null || clipPath.isBlank()) {
+            throw new IllegalArgumentException("视频路径不能为空");
+        }
+        if (leakRegion == null || leakRegion.isBlank()) {
+            throw new IllegalArgumentException("检测框不能为空");
+        }
+        String now = LocalDateTime.now().format(FMT);
+        AlarmRecord alarm = new AlarmRecord(
+                null,
+                now,
+                userId == null ? 1L : userId,
+                deviceName,
+                frameNo,
+                clipPath,
+                leakRegion,
+                confidence,
+                "PENDING"
+        );
+        return alarmDao.save(alarm);
+    }
+
     public AlarmReview reviewAlarm(Long alarmId, Long userId, boolean correct, String comment) {
         AlarmRecord alarm = alarmDao.findById(alarmId);
         if (alarm == null) {

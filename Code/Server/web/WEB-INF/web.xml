@@ -90,31 +90,23 @@
         <url-pattern>/api/video/realtime</url-pattern>
     </servlet-mapping>
 
-    <!-- 视频文件流式传输 -->
+    <!-- 视频检测配置 -->
     <servlet>
-        <servlet-name>VideoStreamServlet</servlet-name>
-        <servlet-class>com.servlet.VideoStreamServlet</servlet-class>
+        <servlet-name>VideoDetectionServlet</servlet-name>
+        <servlet-class>com.servlet.VideoDetectionServlet</servlet-class>
     </servlet>
     <servlet-mapping>
-        <servlet-name>VideoStreamServlet</servlet-name>
-        <url-pattern>/api/video/stream</url-pattern>
+        <servlet-name>VideoDetectionServlet</servlet-name>
+        <url-pattern>/api/video/detection</url-pattern>
     </servlet-mapping>
 
-    <!-- 视频目标检测 -->
+    <!-- 检测报警写入 -->
     <servlet>
-        <servlet-name>DetectionServlet</servlet-name>
-        <servlet-class>com.servlet.DetectionServlet</servlet-class>
+        <servlet-name>DetectionAlarmServlet</servlet-name>
+        <servlet-class>com.servlet.DetectionAlarmServlet</servlet-class>
     </servlet>
     <servlet-mapping>
-        <servlet-name>DetectionServlet</servlet-name>
-        <url-pattern>/api/detect</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>DetectionServlet</servlet-name>
-        <url-pattern>/api/detect/videos</url-pattern>
-    </servlet-mapping>
-    <servlet-mapping>
-        <servlet-name>DetectionServlet</servlet-name>
-        <url-pattern>/api/detect/status</url-pattern>
+        <servlet-name>DetectionAlarmServlet</servlet-name>
+        <url-pattern>/api/alarms/detected</url-pattern>
     </servlet-mapping>
 </web-app>
