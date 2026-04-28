@@ -22,7 +22,8 @@ DEFAULT_IMG_SIZE = 640
 DEFAULT_CONFIDENCE = 0.25
 FRAME_INTERVAL_MS = 120
 ALARM_CONFIDENCE = 0.6
-ALARM_API_URL = os.getenv("COMPUTER_DESIGN_ALARM_API", "http://127.0.0.1:8080/ComputerDesign/api/alarms/detected")
+ALARM_API_URL = os.getenv("COMPUTER_DESIGN_ALARM_API", "http://127.0.0.1:8081/ComputerDesign/api/alarms/detected")
+PERF_LOG_INTERVAL = 30
 
 app = FastAPI(title="ComputerDesign YOLO Detector")
 app.add_middleware(
@@ -90,7 +91,7 @@ def build_payload(result, frame, frame_no: int, video_name: str) -> dict:
     }
 
 
-def post_alarm_if_needed(payload: dict) -> None:
+def post_alarm_if_needed(payload: dict) -> bool:
     for detection in payload["detections"]:
         if detection["confidence"] < ALARM_CONFIDENCE:
             continue
@@ -109,9 +110,52 @@ def post_alarm_if_needed(payload: dict) -> None:
                 },
                 timeout=1.5,
             )
+            return True
         except requests.RequestException:
-            return
+            return False
+    return False
+
+
+def format_ms(seconds: float) -> str:
+    return f"{seconds * 1000:.1f}ms"
+
+
+def log_perf(frame_no: int, stats: dict, detections_count: int, alarm_posted: bool) -> None:
+    total = stats["frame_read"] + stats["infer"] + stats["payload"] + stats["alarm"] + stats["yield"] + stats["sleep"]
+    fps = 1.0 / total if total > 0 else 0.0
+    print(
+        "[PERF] "
+        f"frame={frame_no} "
+        f"read={format_ms(stats['frame_read'])} "
+        f"infer={format_ms(stats['infer'])} "
+        f"payload={format_ms(stats['payload'])} "
+        f"alarm={format_ms(stats['alarm'])} "
+        f"yield={format_ms(stats['yield'])} "
+        f"total={format_ms(total)} "
+        f"fps={fps:.2f} "
+        f"detections={detections_count} "
+        f"alarmPosted={alarm_posted}"
+    )
+
+
+def log_perf_summary(video_name: str, totals: dict, frame_count: int) -> None:
+    if frame_count == 0:
         return
+    avg = {key: value / frame_count for key, value in totals.items()}
+    total = avg["frame_read"] + avg["infer"] + avg["payload"] + avg["alarm"] + avg["yield"] + avg["sleep"]
+    fps = 1.0 / total if total > 0 else 0.0
+    print(
+        "[PERF-SUMMARY] "
+        f"video={video_name} "
+        f"frames={frame_count} "
+        f"avgRead={format_ms(avg['frame_read'])} "
+        f"avgInfer={format_ms(avg['infer'])} "
+        f"avgPayload={format_ms(avg['payload'])} "
+        f"avgAlarm={format_ms(avg['alarm'])} "
+        f"avgYield={format_ms(avg['yield'])} "
+        f"avgTotal={format_ms(total)} "
+        f"avgFps={fps:.2f}"
+    )
 
 
 def stream_frames(video_path: Path, confidence: float) -> Generator[str, None, None]:
@@ -119,20 +163,61 @@ def stream_frames(video_path: Path, confidence: float) -> Generator[str, None, N
     if not capture.isOpened():
         raise HTTPException(status_code=500, detail="视频文件无法打开")
 
+    totals = {
+        "frame_read": 0.0,
+        "infer": 0.0,
+        "payload": 0.0,
+        "alarm": 0.0,
+        "yield": 0.0,
+        "sleep": 0.0,
+    }
+    frame_no = 0
+
     try:
-        frame_no = 0
         while True:
+            t_read_start = time.perf_counter()
             success, frame = capture.read()
+            t_read_end = time.perf_counter()
             if not success:
                 break
+
             frame_no += 1
+
+            t_infer_start = time.perf_counter()
             result = model.predict(frame, imgsz=DEFAULT_IMG_SIZE, conf=confidence, verbose=False, device=0)[0]
+            t_infer_end = time.perf_counter()
+
+            t_payload_start = time.perf_counter()
             payload = build_payload(result, frame, frame_no, video_path.name)
-            post_alarm_if_needed(payload)
-            yield f"data: {json.dumps(payload, ensure_ascii=False)}\n\n"
-            time.sleep(FRAME_INTERVAL_MS / 1000)
+            t_payload_end = time.perf_counter()
+
+            t_alarm_start = time.perf_counter()
+            alarm_posted = post_alarm_if_needed(payload)
+            t_alarm_end = time.perf_counter()
+
+            t_yield_start = time.perf_counter()
+            event_data = f"data: {json.dumps(payload, ensure_ascii=False)}\n\n"
+            t_yield_end = time.perf_counter()
+
+            stats = {
+                "frame_read": t_read_end - t_read_start,
+                "infer": t_infer_end - t_infer_start,
+                "payload": t_payload_end - t_payload_start,
+                "alarm": t_alarm_end - t_alarm_start,
+                "yield": t_yield_end - t_yield_start,
+                "sleep": 0.0,
+            }
+
+            for key, value in stats.items():
+                totals[key] += value
+
+            if frame_no <= 5 or frame_no % PERF_LOG_INTERVAL == 0:
+                log_perf(frame_no, stats, len(payload["detections"]), alarm_posted)
+
+            yield event_data
     finally:
         capture.release()
+        log_perf_summary(video_path.name, totals, frame_no)
 
 
 @app.get("/health")
