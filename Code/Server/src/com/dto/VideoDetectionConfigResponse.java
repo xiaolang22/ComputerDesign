@@ -1,38 +1,25 @@
 package com.dto;
 
-import java.util.List;
-
 public class VideoDetectionConfigResponse {
-    private List<String> videos;
-    private String selectedVideo;
+    private String selectedDeviceName;
     private String streamUrl;
     private boolean detectorOnline;
 
     public VideoDetectionConfigResponse() {
     }
 
-    public VideoDetectionConfigResponse(List<String> videos, String selectedVideo,
-                                        String streamUrl, boolean detectorOnline) {
-        this.videos = videos;
-        this.selectedVideo = selectedVideo;
+    public VideoDetectionConfigResponse(String selectedDeviceName, String streamUrl, boolean detectorOnline) {
+        this.selectedDeviceName = selectedDeviceName;
         this.streamUrl = streamUrl;
         this.detectorOnline = detectorOnline;
     }
 
-    public List<String> getVideos() {
-        return videos;
+    public String getSelectedDeviceName() {
+        return selectedDeviceName;
     }
 
-    public void setVideos(List<String> videos) {
-        this.videos = videos;
-    }
-
-    public String getSelectedVideo() {
-        return selectedVideo;
-    }
-
-    public void setSelectedVideo(String selectedVideo) {
-        this.selectedVideo = selectedVideo;
+    public void setSelectedDeviceName(String selectedDeviceName) {
+        this.selectedDeviceName = selectedDeviceName;
     }
 
     public String getStreamUrl() {

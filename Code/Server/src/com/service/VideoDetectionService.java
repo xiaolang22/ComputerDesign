@@ -1,70 +1,63 @@
 package com.service;
 
 import com.dto.VideoDetectionConfigResponse;
-import java.io.File;
+import com.model.Device;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Locale;
 
 public class VideoDetectionService {
 
-    private static final List<String> SUPPORTED_EXTENSIONS = List.of(".mp4", ".avi", ".mov", ".mkv", ".webm");
     private static final String DETECTOR_BASE_URL = "http://127.0.0.1:5000";
     private final String uploadsDir;
-    private String selectedVideo;
+    private final DeviceService deviceService;
+    private Long selectedDeviceId;
 
-    public VideoDetectionService(String uploadsDir) {
+    public VideoDetectionService(String uploadsDir, DeviceService deviceService) {
         this.uploadsDir = uploadsDir;
+        this.deviceService = deviceService;
     }
 
     public synchronized VideoDetectionConfigResponse getConfig() {
-        List<String> videos = listVideos();
-        String current = ensureSelectedVideo(videos);
-        return new VideoDetectionConfigResponse(videos, current, buildStreamUrl(current), isDetectorOnline());
+        Device device = resolveSelectedDevice();
+        return new VideoDetectionConfigResponse(
+                device != null ? device.getName() : null,
+                buildStreamUrl(device),
+                isDetectorOnline()
+        );
     }
 
-    public synchronized VideoDetectionConfigResponse selectVideo(String videoName) {
-        List<String> videos = listVideos();
-        if (videoName == null || videoName.isBlank()) {
-            throw new IllegalArgumentException("视频名称不能为空");
-        }
-        if (!videos.contains(videoName)) {
-            throw new IllegalArgumentException("所选视频不存在");
-        }
-        selectedVideo = videoName;
-        return new VideoDetectionConfigResponse(videos, selectedVideo, buildStreamUrl(selectedVideo), isDetectorOnline());
+    public synchronized VideoDetectionConfigResponse selectDevice(Long deviceId) {
+        Device device = deviceService.getDevice(deviceId);
+        selectedDeviceId = device.getId();
+        return new VideoDetectionConfigResponse(
+                device.getName(),
+                buildStreamUrl(device),
+                isDetectorOnline()
+        );
     }
 
-    public synchronized String buildStreamUrlForCurrentVideo() {
-        List<String> videos = listVideos();
-        String current = ensureSelectedVideo(videos);
-        return buildStreamUrl(current);
+    public synchronized String buildStreamUrlForSelectedDevice() {
+        return buildStreamUrl(resolveSelectedDevice());
     }
 
-    public synchronized List<String> listVideos() {
-        File dir = new File(uploadsDir);
-        File[] files = dir.listFiles(file -> file.isFile() && isSupportedVideo(file.getName()));
-        if (files == null || files.length == 0) {
-            return new ArrayList<>();
+    private Device resolveSelectedDevice() {
+        for (Device device : deviceService.listDevices()) {
+            if ("VIRTUAL_STREAM".equals(device.getType())) {
+                if (selectedDeviceId == null) {
+                    selectedDeviceId = device.getId();
+                }
+                if (device.getId().equals(selectedDeviceId)) {
+                    return device;
+                }
+            }
         }
-        Arrays.sort(files, Comparator.comparing(File::getName, String.CASE_INSENSITIVE_ORDER));
-        List<String> result = new ArrayList<>();
-        for (File file : files) {
-            result.add(file.getName());
+        if (selectedDeviceId != null) {
+            return deviceService.getDevice(selectedDeviceId);
         }
-        return result;
-    }
-
-    public synchronized String getSelectedVideo() {
-        List<String> videos = listVideos();
-        return ensureSelectedVideo(videos);
+        return null;
     }
 
     public boolean isDetectorOnline() {
@@ -85,33 +78,16 @@ public class VideoDetectionService {
         }
     }
 
-    private String ensureSelectedVideo(List<String> videos) {
-        if (videos.isEmpty()) {
-            selectedVideo = null;
-            return null;
-        }
-        if (selectedVideo == null || !videos.contains(selectedVideo)) {
-            selectedVideo = videos.get(0);
-        }
-        return selectedVideo;
-    }
-
-    private String buildStreamUrl(String videoName) {
-        if (videoName == null || videoName.isBlank()) {
+    private String buildStreamUrl(Device device) {
+        if (device == null || device.getVideoSource() == null || device.getVideoSource().isBlank()) {
             return "";
         }
-        return DETECTOR_BASE_URL + "/detect/stream?videoName="
-                + URLEncoder.encode(videoName, StandardCharsets.UTF_8)
-                + "&uploadsDir=" + URLEncoder.encode(uploadsDir, StandardCharsets.UTF_8);
-    }
-
-    private boolean isSupportedVideo(String name) {
-        String lower = name.toLowerCase(Locale.ROOT);
-        for (String ext : SUPPORTED_EXTENSIONS) {
-            if (lower.endsWith(ext)) {
-                return true;
-            }
-        }
-        return false;
+        return DETECTOR_BASE_URL
+                + "/detect/stream?videoName=" + URLEncoder.encode(device.getVideoSource(), StandardCharsets.UTF_8)
+                + "&uploadsDir=" + URLEncoder.encode(uploadsDir, StandardCharsets.UTF_8)
+                + "&deviceName=" + URLEncoder.encode(device.getName(), StandardCharsets.UTF_8)
+                + "&consecutiveFrames=" + device.getConsecutiveFrameThreshold()
+                + "&confidenceThreshold=" + device.getConfidenceThreshold()
+                + "&alarmIntervalSeconds=" + device.getAlarmIntervalSeconds();
     }
 }

@@ -17,7 +17,6 @@
             <p class="muted">在线设备 <span id="onlineCount">0</span> / <span id="totalCount">0</span></p>
         </div>
         <div class="row">
-            <button id="mockAlarmButton" type="button">生成模拟报警</button>
             <button id="logoutButton" type="button" class="btn-ghost">退出登录</button>
         </div>
     </header>
@@ -27,26 +26,19 @@
             <div class="video-panel-head">
                 <div>
                     <h2>实时视频流</h2>
-                    <p class="muted">检测模式会逐帧显示后端推理结果</p>
-                </div>
-                <div class="video-controls">
-                    <label class="video-field">
-                        <span>视频源</span>
-                        <select id="videoSelect" class="video-selector"></select>
-                    </label>
-                    <button id="detectToggleButton" type="button" class="btn-ghost">目标检测模式</button>
+                    <p class="muted">点击设备列表中的选择按钮启动对应设备检测</p>
                 </div>
             </div>
             <div class="video-stage video-stage--canvas">
                 <div class="scan-line"></div>
                 <div class="live-pill">LIVE</div>
                 <canvas id="videoCanvas" class="video-canvas" width="960" height="540"></canvas>
-                <div id="videoEmptyState" class="video-empty-state">请选择检测模式开始分析视频流</div>
+                <div id="videoEmptyState" class="video-empty-state">请选择设备开始分析视频流</div>
                 <p class="video-url">流地址: <span id="streamUrl">-</span></p>
             </div>
             <div class="video-meta-row">
                 <p class="muted">检测结果: <span id="detectionText">等待检测结果</span></p>
-                <p class="muted">当前视频: <span id="currentVideoName">-</span></p>
+                <p class="muted">当前设备: <span id="currentVideoName">-</span></p>
             </div>
         </section>
 
@@ -66,6 +58,34 @@
             </div>
         </div>
         <div id="alarmList" class="alert-list"></div>
+    </section>
+
+    <section id="deviceConfigModal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-card panel">
+            <div class="modal-head">
+                <div>
+                    <h2>设备参数设置</h2>
+                    <p id="deviceConfigName" class="muted">-</p>
+                </div>
+                <button id="closeDeviceConfigButton" type="button" class="btn-ghost btn-sm">关闭</button>
+            </div>
+            <form id="deviceConfigForm" class="device-config-form">
+                <label>
+                    连续帧数阈值 n
+                    <input id="configConsecutiveFrameThreshold" type="number" min="1" step="1" required>
+                </label>
+                <label>
+                    置信度阈值 c
+                    <input id="configConfidenceThreshold" type="number" min="0.01" max="1" step="0.01" required>
+                </label>
+                <label>
+                    报警间隔时间 t（秒）
+                    <input id="configAlarmIntervalSeconds" type="number" min="0" step="1" required>
+                </label>
+                <button id="saveDeviceConfigButton" type="submit" class="btn-login">保存参数</button>
+            </form>
+        </div>
     </section>
 
     <p id="dashboardMessage" class="hint"></p>

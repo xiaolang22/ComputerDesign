@@ -12,10 +12,13 @@ const statusClass = {
 
 const detectorState = {
   config: null,
+  devices: [],
   eventSource: null,
   active: false,
   image: new Image(),
-  canvasReady: false
+  selectedDeviceId: null,
+  editingDeviceId: null,
+  alarmPollingTimer: null
 };
 
 function setDashboardMessage(message, isError = false) {
@@ -34,12 +37,23 @@ async function fetchJson(url, options) {
 }
 
 function renderDevices(devices) {
+  detectorState.devices = devices;
   document.getElementById("onlineCount").textContent = devices.filter((item) => item.status === "online").length;
   document.getElementById("totalCount").textContent = devices.length;
   document.getElementById("deviceList").innerHTML = devices.map((item) => `
-    <li>
-      <span>${item.name}</span>
-      <strong class="${item.status === "online" ? "ok" : "offline"}">${item.status}</strong>
+    <li class="device-item ${item.id === detectorState.selectedDeviceId ? "device-item--selected" : ""}">
+      <div>
+        <div class="device-item-title-row">
+          <span>${item.name}</span>
+          <span class="device-type-pill">${item.type === "VIRTUAL_STREAM" ? "虚拟流" : "实体设备"}</span>
+        </div>
+        <p class="device-item-meta muted">状态：<strong class="${item.status === "online" ? "ok" : "offline"}">${item.status}</strong></p>
+        <p class="device-item-meta muted">参数：n=${item.consecutiveFrameThreshold} / c=${item.confidenceThreshold} / t=${item.alarmIntervalSeconds}s</p>
+      </div>
+      <div class="device-actions">
+        <button type="button" class="btn-login btn-sm" data-action="select-device" data-id="${item.id}" title="选择该设备并启动检测">▶</button>
+        <button type="button" class="btn-ghost btn-sm" data-action="config-device" data-id="${item.id}" title="设置该设备参数">⚙</button>
+      </div>
     </li>
   `).join("");
 }
@@ -114,8 +128,7 @@ function clearCanvasPlaceholder() {
 
 function drawFrame(framePayload) {
   const { canvas, ctx } = getCanvasContext();
-  const emptyState = document.getElementById("videoEmptyState");
-  emptyState.classList.add("hidden");
+  document.getElementById("videoEmptyState").classList.add("hidden");
 
   detectorState.image.onload = () => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -156,35 +169,72 @@ function drawDetections(ctx, canvas, framePayload) {
     : "当前帧未检测到目标";
 }
 
-function stopDetectionMode(resetMessage = true) {
+async function refreshAlarmsOnly() {
+  const alarms = await fetchJson("../api/alarms");
+  renderAlarms(alarms);
+}
+
+function stopAlarmPolling() {
+  if (detectorState.alarmPollingTimer) {
+    window.clearInterval(detectorState.alarmPollingTimer);
+    detectorState.alarmPollingTimer = null;
+  }
+}
+
+function startAlarmPolling() {
+  stopAlarmPolling();
+  detectorState.alarmPollingTimer = window.setInterval(async () => {
+    try {
+      await refreshAlarmsOnly();
+    } catch (error) {
+      setDashboardMessage(error.message || "报警数据刷新失败", true);
+    }
+  }, 1000);
+}
+
+function stopDetectionMode(resetMessage = false) {
+  stopAlarmPolling();
   if (detectorState.eventSource) {
     detectorState.eventSource.close();
     detectorState.eventSource = null;
   }
   detectorState.active = false;
-  document.getElementById("detectToggleButton").textContent = "目标检测模式";
-  document.getElementById("videoEmptyState").classList.remove("hidden");
   if (resetMessage) {
-    setDashboardMessage("已停止目标检测模式");
+    setDashboardMessage("已停止检测");
   }
+}
+
+async function selectDevice(deviceId) {
+  const config = await fetchJson("../api/video/detection", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ deviceId })
+  });
+  detectorState.selectedDeviceId = deviceId;
+  detectorState.config = config;
+  renderDevices(detectorState.devices.map((device) => device.id === deviceId ? { ...device } : device));
+  document.getElementById("streamUrl").textContent = config.streamUrl || "-";
+  document.getElementById("currentVideoName").textContent = config.selectedDeviceName || "-";
+  startDetectionMode();
 }
 
 function startDetectionMode() {
   if (!detectorState.config || !detectorState.config.streamUrl) {
-    setDashboardMessage("当前没有可用测试视频，请先在 uploads 目录放入视频", true);
+    setDashboardMessage("当前设备没有可用视频流", true);
     return;
   }
   stopDetectionMode(false);
   clearCanvasPlaceholder();
   detectorState.active = true;
-  document.getElementById("detectToggleButton").textContent = "停止检测";
   const eventSource = new EventSource(detectorState.config.streamUrl);
   detectorState.eventSource = eventSource;
 
   eventSource.onmessage = (event) => {
     const payload = JSON.parse(event.data);
     drawFrame(payload);
-    document.getElementById("currentVideoName").textContent = payload.videoName || detectorState.config.selectedVideo || "-";
+    document.getElementById("currentVideoName").textContent = payload.deviceName || payload.videoName || "-";
   };
 
   eventSource.onerror = () => {
@@ -192,46 +242,64 @@ function startDetectionMode() {
     setDashboardMessage("检测流已中断，请确认 Python 检测服务已启动", true);
   };
 
-  setDashboardMessage("目标检测模式已开启");
+  startAlarmPolling();
+  setDashboardMessage("设备检测已启动");
 }
 
-function renderDetectionConfig(config) {
-  detectorState.config = config;
-  const select = document.getElementById("videoSelect");
-  select.innerHTML = "";
-  config.videos.forEach((videoName) => {
-    const option = document.createElement("option");
-    option.value = videoName;
-    option.textContent = videoName;
-    option.selected = videoName === config.selectedVideo;
-    select.appendChild(option);
-  });
-
-  select.disabled = !config.videos.length;
-  document.getElementById("currentVideoName").textContent = config.selectedVideo || "-";
-  document.getElementById("streamUrl").textContent = config.streamUrl || "-";
-  document.getElementById("videoEmptyState").textContent = config.videos.length
-    ? (config.detectorOnline ? "请选择检测模式开始分析视频流" : "检测服务未启动，开启后可显示逐帧推理结果")
-    : "uploads 目录中暂无可用视频";
+function openDeviceConfig(deviceId) {
+  const device = detectorState.devices.find((item) => item.id === deviceId);
+  if (!device) {
+    return;
+  }
+  detectorState.editingDeviceId = deviceId;
+  document.getElementById("deviceConfigName").textContent = device.name;
+  document.getElementById("configConsecutiveFrameThreshold").value = device.consecutiveFrameThreshold;
+  document.getElementById("configConfidenceThreshold").value = device.confidenceThreshold;
+  document.getElementById("configAlarmIntervalSeconds").value = device.alarmIntervalSeconds;
+  document.getElementById("deviceConfigModal").classList.remove("hidden");
 }
 
-async function loadDetectionConfig() {
-  const config = await fetchJson("../api/video/detection");
-  renderDetectionConfig(config);
+function closeDeviceConfig() {
+  detectorState.editingDeviceId = null;
+  document.getElementById("deviceConfigModal").classList.add("hidden");
 }
 
-async function changeSelectedVideo(videoName) {
-  const config = await fetchJson("../api/video/detection", {
+async function saveDeviceConfig(event) {
+  event.preventDefault();
+  if (!detectorState.editingDeviceId) {
+    return;
+  }
+  await fetchJson("../api/devices", {
     method: "POST",
     headers: {
       "Content-Type": "application/json"
     },
-    body: JSON.stringify({ videoName })
+    body: JSON.stringify({
+      deviceId: detectorState.editingDeviceId,
+      consecutiveFrameThreshold: Number(document.getElementById("configConsecutiveFrameThreshold").value),
+      confidenceThreshold: Number(document.getElementById("configConfidenceThreshold").value),
+      alarmIntervalSeconds: Number(document.getElementById("configAlarmIntervalSeconds").value)
+    })
   });
-  renderDetectionConfig(config);
-  if (detectorState.active) {
-    startDetectionMode();
-  }
+  closeDeviceConfig();
+  await refreshData();
+  setDashboardMessage("设备参数已更新");
+}
+
+async function loadDevices() {
+  const devices = await fetchJson("../api/devices");
+  detectorState.devices = devices;
+  renderDevices(devices);
+}
+
+async function loadDetectionConfig() {
+  const config = await fetchJson("../api/video/detection");
+  detectorState.config = config;
+  document.getElementById("streamUrl").textContent = config.streamUrl || "-";
+  document.getElementById("currentVideoName").textContent = config.selectedDeviceName || "-";
+  document.getElementById("videoEmptyState").textContent = config.streamUrl
+    ? "请选择设备开始分析视频流"
+    : "当前没有可用视频流设备";
 }
 
 async function refreshData() {
@@ -240,19 +308,10 @@ async function refreshData() {
     fetchJson("../api/alarms"),
     fetchJson("../api/video/realtime")
   ]);
+  detectorState.devices = devices;
   renderDevices(devices);
   renderAlarms(alarms);
   renderVideo(payload);
-}
-
-async function createMockAlarm() {
-  try {
-    await fetchJson("../api/alarms/mock?userId=1", { method: "POST" });
-    setDashboardMessage("已生成一条模拟报警");
-    await refreshData();
-  } catch (error) {
-    setDashboardMessage(error.message || "生成模拟报警失败", true);
-  }
 }
 
 async function reviewAlarm(alarmId, correct) {
@@ -277,20 +336,32 @@ async function reviewAlarm(alarmId, correct) {
 
 document.addEventListener("DOMContentLoaded", async () => {
   clearCanvasPlaceholder();
-  document.getElementById("mockAlarmButton").addEventListener("click", createMockAlarm);
   document.getElementById("logoutButton").addEventListener("click", () => {
     stopDetectionMode(false);
     window.location.href = "../logout";
   });
-  document.getElementById("detectToggleButton").addEventListener("click", () => {
-    if (detectorState.active) {
-      stopDetectionMode();
+  document.getElementById("deviceList").addEventListener("click", async (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) {
       return;
     }
-    startDetectionMode();
-  });
-  document.getElementById("videoSelect").addEventListener("change", async (event) => {
-    await changeSelectedVideo(event.target.value);
+    const action = target.dataset.action;
+    const deviceId = Number(target.dataset.id);
+    if (action === "select-device") {
+      await selectDevice(deviceId);
+      return;
+    }
+    if (action === "config-device") {
+      openDeviceConfig(deviceId);
+      return;
+    }
+    const alarmId = target.dataset.id;
+    if (action === "confirm" && alarmId) {
+      await reviewAlarm(Number(alarmId), true);
+    }
+    if (action === "reject" && alarmId) {
+      await reviewAlarm(Number(alarmId), false);
+    }
   });
   document.getElementById("alarmList").addEventListener("click", async (event) => {
     const target = event.target;
@@ -304,9 +375,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     await reviewAlarm(Number(alarmId), action === "confirm");
   });
+  document.getElementById("closeDeviceConfigButton").addEventListener("click", closeDeviceConfig);
+  document.getElementById("deviceConfigForm").addEventListener("submit", saveDeviceConfig);
 
   try {
-    await Promise.all([refreshData(), loadDetectionConfig()]);
+    await Promise.all([refreshData(), loadDetectionConfig(), loadDevices()]);
     setDashboardMessage("系统运行中");
   } catch (error) {
     setDashboardMessage(error.message || "数据加载失败，请检查服务状态", true);

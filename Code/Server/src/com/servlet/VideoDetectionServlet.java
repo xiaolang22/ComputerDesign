@@ -1,7 +1,7 @@
 package com.servlet;
 
+import com.dto.DeviceDetectionSelectionRequest;
 import com.dto.VideoDetectionConfigResponse;
-import com.dto.VideoSelectionRequest;
 import com.service.VideoDetectionService;
 import com.util.ResponseUtil;
 import com.util.ServiceFactory;
@@ -30,9 +30,9 @@ public class VideoDetectionServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         try {
-            VideoSelectionRequest req = ResponseUtil.readJson(request, VideoSelectionRequest.class);
-            VideoDetectionConfigResponse config = videoDetectionService.selectVideo(req.getVideoName());
-            ResponseUtil.writeSuccess(response, "切换检测视频成功", config);
+            DeviceDetectionSelectionRequest req = ResponseUtil.readJson(request, DeviceDetectionSelectionRequest.class);
+            VideoDetectionConfigResponse config = videoDetectionService.selectDevice(req.getDeviceId());
+            ResponseUtil.writeSuccess(response, "切换检测设备成功", config);
         } catch (IllegalArgumentException e) {
             ResponseUtil.writeFail(response, 400, e.getMessage());
         }

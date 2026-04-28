@@ -28,8 +28,8 @@ public class VideoRealtimeServlet extends HttpServlet {
             throws ServletException, IOException {
         RealtimePayload payload = new RealtimePayload(
                 LocalDateTime.now().format(FMT),
-                "USB-CAM-01",
-                videoDetectionService.buildStreamUrlForCurrentVideo(),
+                "虚拟视频流",
+                videoDetectionService.buildStreamUrlForSelectedDevice(),
                 List.of()
         );
         ResponseUtil.writeSuccess(response, "获取实时视频数据成功", payload);

@@ -26,9 +26,9 @@ public class ServiceFactory {
         AlarmReviewDao reviewDao = new AlarmReviewDao(dataDir);
 
         this.authService = new AuthService(userDao);
-        this.deviceService = new DeviceService(deviceDao);
+        this.deviceService = new DeviceService(deviceDao, uploadsDir);
         this.alarmService = new AlarmService(alarmDao, reviewDao);
-        this.videoDetectionService = new VideoDetectionService(uploadsDir);
+        this.videoDetectionService = new VideoDetectionService(uploadsDir, this.deviceService);
     }
 
     public static synchronized ServiceFactory getInstance(ServletContext ctx) {
