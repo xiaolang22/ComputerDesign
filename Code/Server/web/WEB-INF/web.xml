@@ -89,4 +89,24 @@
         <servlet-name>VideoRealtimeServlet</servlet-name>
         <url-pattern>/api/video/realtime</url-pattern>
     </servlet-mapping>
+
+    <!-- 视频检测配置 -->
+    <servlet>
+        <servlet-name>VideoDetectionServlet</servlet-name>
+        <servlet-class>com.servlet.VideoDetectionServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>VideoDetectionServlet</servlet-name>
+        <url-pattern>/api/video/detection</url-pattern>
+    </servlet-mapping>
+
+    <!-- 检测报警写入 -->
+    <servlet>
+        <servlet-name>DetectionAlarmServlet</servlet-name>
+        <servlet-class>com.servlet.DetectionAlarmServlet</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>DetectionAlarmServlet</servlet-name>
+        <url-pattern>/api/alarms/detected</url-pattern>
+    </servlet-mapping>
 </web-app>

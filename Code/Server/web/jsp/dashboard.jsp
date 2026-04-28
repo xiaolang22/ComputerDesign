@@ -24,14 +24,30 @@
 
     <section class="dash-grid">
         <section class="panel panel-video">
-            <h2>实时视频流</h2>
-            <div class="video-stage">
+            <div class="video-panel-head">
+                <div>
+                    <h2>实时视频流</h2>
+                    <p class="muted">检测模式会逐帧显示后端推理结果</p>
+                </div>
+                <div class="video-controls">
+                    <label class="video-field">
+                        <span>视频源</span>
+                        <select id="videoSelect" class="video-selector"></select>
+                    </label>
+                    <button id="detectToggleButton" type="button" class="btn-ghost">目标检测模式</button>
+                </div>
+            </div>
+            <div class="video-stage video-stage--canvas">
                 <div class="scan-line"></div>
                 <div class="live-pill">LIVE</div>
-                <div class="target-box"></div>
-                <p class="video-url">流地址: <span id="streamUrl">/mock/video/live</span></p>
+                <canvas id="videoCanvas" class="video-canvas" width="960" height="540"></canvas>
+                <div id="videoEmptyState" class="video-empty-state">请选择检测模式开始分析视频流</div>
+                <p class="video-url">流地址: <span id="streamUrl">-</span></p>
             </div>
-            <p class="muted">检测结果: <span id="detectionText">等待检测结果</span></p>
+            <div class="video-meta-row">
+                <p class="muted">检测结果: <span id="detectionText">等待检测结果</span></p>
+                <p class="muted">当前视频: <span id="currentVideoName">-</span></p>
+            </div>
         </section>
 
         <section class="panel panel-device">
