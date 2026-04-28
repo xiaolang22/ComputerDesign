@@ -80,7 +80,7 @@
         <url-pattern>/api/alarms/review</url-pattern>
     </servlet-mapping>
 
-    <!-- 实时视频数据 -->
+    <!-- 实时视频数据（保留原有 mock 接口） -->
     <servlet>
         <servlet-name>VideoRealtimeServlet</servlet-name>
         <servlet-class>com.servlet.VideoRealtimeServlet</servlet-class>

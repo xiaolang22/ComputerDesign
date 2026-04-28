@@ -1,3 +1,4 @@
+/* ========== 常量 & 状态 ========== */
 const statusLabel = {
   PENDING: "待核验",
   CONFIRMED: "已确认",
@@ -24,18 +25,19 @@ const detectorState = {
 function setDashboardMessage(message, isError = false) {
   const hint = document.getElementById("dashboardMessage");
   hint.textContent = message || "";
-  hint.className = `hint${isError ? " hint--error" : ""}`;
+  hint.className = "hint" + (isError ? " hint--error" : "");
 }
 
 async function fetchJson(url, options) {
-  const response = await fetch(url, options);
-  const result = await response.json();
+  var response = await fetch(url, options);
+  var result = await response.json();
   if (!response.ok || !result.success) {
     throw new Error(result.message || "请求失败");
   }
   return result.data;
 }
 
+/* ========== 设备渲染 ========== */
 function renderDevices(devices) {
   detectorState.devices = devices;
   document.getElementById("onlineCount").textContent = devices.filter((item) => item.status === "online").length;
@@ -66,48 +68,43 @@ function renderVideo(payload) {
     : "等待检测结果";
 }
 
+/* ========== 报警渲染 ========== */
 function renderAlarms(alarms) {
-  const pending = alarms.filter((item) => item.status === "PENDING").length;
-  const confirmed = alarms.filter((item) => item.status === "CONFIRMED").length;
-  const rejected = alarms.filter((item) => item.status === "REJECTED").length;
+  var pending = alarms.filter(function(item) { return item.status === "PENDING"; }).length;
+  var confirmed = alarms.filter(function(item) { return item.status === "CONFIRMED"; }).length;
+  var rejected = alarms.filter(function(item) { return item.status === "REJECTED"; }).length;
 
   document.getElementById("pendingCount").textContent = pending;
   document.getElementById("confirmedCount").textContent = confirmed;
   document.getElementById("rejectedCount").textContent = rejected;
 
-  const list = document.getElementById("alarmList");
+  var list = document.getElementById("alarmList");
   if (!alarms.length) {
-    list.innerHTML = '<p class="muted" style="margin-top: 12px">暂无报警记录</p>';
+    list.innerHTML = '<p class="muted" style="margin-top:12px">暂无报警记录</p>';
     return;
   }
 
-  list.innerHTML = alarms.map((item) => {
-    const done = item.status !== "PENDING";
-    return `
-      <article class="alert-item ${done ? "alert-item--done" : ""}">
-        <div class="alert-item-top">
-          <span class="warn-icon">⚠</span>
-          <span class="alert-id">#${item.id}</span>
-          <span class="${statusClass[item.status] || "badge"}">${statusLabel[item.status] || item.status}</span>
-        </div>
-        <div class="alert-meta">
-          <span>设备：${item.deviceName}</span>
-          <span>置信度：${(item.confidence * 100).toFixed(1)}%</span>
-          <span>帧号：${item.frameNo}</span>
-        </div>
-        <p class="muted alert-time">时间：${item.alarmTime} &nbsp;|&nbsp; 区域：${item.leakRegion}</p>
-        ${done ? `
-          <div class="review-result ${item.status === "CONFIRMED" ? "review-result--ok" : "review-result--bad"}">
-            ${item.status === "CONFIRMED" ? "✓ 已确认为有效报警" : "✗ 已标记为误判"}
-          </div>
-        ` : `
-          <div class="row">
-            <button class="btn-login btn-sm" data-action="confirm" data-id="${item.id}">✓ 确认有效</button>
-            <button class="btn-ghost btn-sm" data-action="reject" data-id="${item.id}">✗ 标记误判</button>
-          </div>
-        `}
-      </article>
-    `;
+  list.innerHTML = alarms.map(function(item) {
+    var done = item.status !== "PENDING";
+    return [
+      '<article class="alert-item' + (done ? " alert-item--done" : "") + '">',
+        '<div class="alert-item-top">',
+          '<span class="warn-icon">⚠</span>',
+          '<span class="alert-id">#' + item.id + '</span>',
+          '<span class="' + (statusClass[item.status] || "badge") + '">' + (statusLabel[item.status] || item.status) + '</span>',
+        '</div>',
+        '<div class="alert-meta">',
+          '<span>设备：' + item.deviceName + '</span>',
+          '<span>置信度：' + (item.confidence * 100).toFixed(1) + '%</span>',
+          '<span>帧号：' + item.frameNo + '</span>',
+        '</div>',
+        '<p class="muted alert-time">时间：' + item.alarmTime + ' &nbsp;|&nbsp; 区域：' + item.leakRegion + '</p>',
+        (done
+          ? '<div class="review-result ' + (item.status === "CONFIRMED" ? "review-result--ok" : "review-result--bad") + '">' + (item.status === "CONFIRMED" ? "✓ 已确认为有效报警" : "✗ 已标记为误判") + '</div>'
+          : '<div class="row"><button class="btn-login btn-sm" data-action="confirm" data-id="' + item.id + '">✓ 确认有效</button><button class="btn-ghost btn-sm" data-action="reject" data-id="' + item.id + '">✗ 标记误判</button></div>'
+        ),
+      '</article>'
+    ].join("");
   }).join("");
 }
 
@@ -303,10 +300,9 @@ async function loadDetectionConfig() {
 }
 
 async function refreshData() {
-  const [devices, alarms, payload] = await Promise.all([
+  var results = await Promise.all([
     fetchJson("../api/devices"),
-    fetchJson("../api/alarms"),
-    fetchJson("../api/video/realtime")
+    fetchJson("../api/alarms")
   ]);
   detectorState.devices = devices;
   renderDevices(devices);
@@ -316,14 +312,12 @@ async function refreshData() {
 
 async function reviewAlarm(alarmId, correct) {
   try {
-    await fetchJson(`../api/alarms/review?alarmId=${alarmId}`, {
+    await fetchJson("../api/alarms/review?alarmId=" + alarmId, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         userId: 1,
-        correct,
+        correct: correct,
         comment: correct ? "确认有效报警" : "人工判定误报"
       })
     });
@@ -378,6 +372,45 @@ document.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("closeDeviceConfigButton").addEventListener("click", closeDeviceConfig);
   document.getElementById("deviceConfigForm").addEventListener("submit", saveDeviceConfig);
 
+  // --- 视频 & 检测 ---
+  var videoSelector = document.getElementById("videoSelector");
+  var videoPlayer = document.getElementById("videoPlayer");
+
+  videoSelector.addEventListener("change", function() {
+    playVideo(this.value);
+    // 切换视频时重置检测数据
+    detectionData = null;
+    var canvas = document.getElementById("detectionCanvas");
+    var ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    document.getElementById("videoStatus").textContent = "";
+  });
+
+  document.getElementById("detectButton").addEventListener("click", runDetection);
+
+  // 视频元数据加载完成后初始化画布尺寸
+  videoPlayer.addEventListener("loadedmetadata", function() {
+    var canvas = document.getElementById("detectionCanvas");
+    canvas.width = videoPlayer.videoWidth;
+    canvas.height = videoPlayer.videoHeight;
+    videoWidth = videoPlayer.videoWidth;
+    videoHeight = videoPlayer.videoHeight;
+    document.getElementById("videoResolution").textContent = videoWidth + "x" + videoHeight;
+    document.getElementById("videoDuration").textContent = formatDuration(videoPlayer.duration);
+    document.getElementById("detectionText").textContent = "视频已加载，点击「运行检测」开始 YOLO 检测";
+  });
+
+  // 视频播放时启动检测框同步
+  videoPlayer.addEventListener("play", function() {
+    if (!animFrameId) {
+      startDetectionOverlay();
+    }
+  });
+
+  // 检测数据加载完成后启动绘制
+  // (runDetection 会设置 detectionData)
+
+  // --- 初始化 ---
   try {
     await Promise.all([refreshData(), loadDetectionConfig(), loadDevices()]);
     setDashboardMessage("系统运行中");
