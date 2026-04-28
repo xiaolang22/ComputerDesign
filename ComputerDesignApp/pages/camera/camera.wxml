@@ -1,0 +1,75 @@
+<!-- pages/camera/camera.wxml -->
+<view class="page-shell">
+	<view class="bg-orb orb-a"></view>
+	<view class="bg-orb orb-b"></view>
+	<view class="grid-overlay"></view>
+
+	<!-- 状态指示 -->
+	<view class="panel panel--hero">
+		<view class="brand-badge">Gas Sentinel</view>
+		<view class="title">实时摄像头</view>
+		<view class="subtitle">Python + OpenCV 实时采集与检测</view>
+
+		<view class="status-row">
+			<view class="status-chip" wx:if="{{cameraHealthy}}">摄像头在线</view>
+			<view class="status-chip status-chip--error" wx:else>摄像头离线</view>
+			<view class="status-chip status-chip--dim" wx:if="{{isPolling}}">轮询中</view>
+		</view>
+	</view>
+
+	<!-- 摄像头画面 -->
+	<view class="panel">
+		<view class="camera-stage">
+			<view class="scan-line" wx:if="{{cameraHealthy}}"></view>
+			<image 
+				class="camera-image"
+				src="{{cameraUrl}}"
+				mode="aspectFill"
+				wx:if="{{cameraUrl}}"
+			></image>
+			<view class="camera-placeholder" wx:else>
+				<view class="placeholder-icon">📷</view>
+				<view class="placeholder-text">{{cameraStatus}}</view>
+			</view>
+		</view>
+
+		<!-- 控制按钮 -->
+		<view class="control-row">
+			<button 
+				class="control-btn" 
+				bindtap="manualRefresh"
+			>刷新图像</button>
+			<button 
+				class="control-btn {{!isPolling ? 'control-btn--ghost' : ''}}" 
+				bindtap="togglePolling"
+			>{{isPolling ? '停止' : '启动'}}轮询</button>
+		</view>
+
+		<!-- 帧信息 -->
+		<view class="frame-info" wx:if="{{cameraHealthy}}">
+			<view class="info-item">
+				<text class="info-label">分辨率:</text>
+				<text class="info-value">{{frameInfo.width}}x{{frameInfo.height}}</text>
+			</view>
+			<view class="info-item">
+				<text class="info-label">帧数:</text>
+				<text class="info-value">{{frameInfo.frameCount}}</text>
+			</view>
+			<view class="info-item">
+				<text class="info-label">更新时间:</text>
+				<text class="info-value">{{lastUpdateTime}}</text>
+			</view>
+		</view>
+	</view>
+
+	<!-- 状态信息 -->
+	<view class="panel" wx:if="{{!cameraHealthy}}">
+		<view class="message message--error">
+			<view class="message-title">摄像头采集脚本未运行</view>
+			<view class="message-content">
+				请在终端执行以下命令启动摄像头采集：
+				<view class="code-block">python camera_capture.py</view>
+			</view>
+		</view>
+	</view>
+</view>

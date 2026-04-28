@@ -1,0 +1,50 @@
+<!-- pages/pairing/pairing.wxml -->
+<view class="page-shell">
+	<view class="bg-orb orb-a"></view>
+	<view class="bg-orb orb-b"></view>
+	<view class="grid-overlay"></view>
+
+	<view class="panel panel--hero">
+		<view class="brand-badge">Gas Sentinel</view>
+		<view class="title">设备配对</view>
+		<view class="subtitle">选择当前要绑定的设备，进入预警查看流程</view>
+
+		<view class="status-row">
+			<view class="status-chip">已登录</view>
+			<view class="status-chip status-chip--dim">待选择设备</view>
+		</view>
+	</view>
+
+	<view class="panel">
+		<view class="section-head">
+			<text class="section-title">设备列表</text>
+			<text class="section-meta">{{devices.length}} 台设备</text>
+		</view>
+
+		<view class="device-list">
+			<view
+				class="device-card {{selectedDeviceId === item.id ? 'device-card--active' : ''}}"
+				wx:for="{{devices}}"
+				wx:key="id"
+				data-id="{{item.id}}"
+				bindtap="selectDevice"
+			>
+				<view class="device-top">
+					<view>
+						<view class="device-name">{{item.name}}</view>
+						<view class="device-desc">{{item.location}}</view>
+					</view>
+					<view class="device-tag {{item.statusClass}}">{{item.status}}</view>
+				</view>
+
+				<view class="device-meta">设备编号：{{item.code}}</view>
+				<view class="device-meta">在线状态：{{item.online ? '在线' : '离线'}}</view>
+			</view>
+		</view>
+
+		<view class="message {{messageType === 'error' ? 'message--error' : ''}}" wx:if="{{message}}">{{message}}</view>
+
+		<button class="primary-btn" bindtap="confirmPairing">{{selectedDeviceId ? '确认配对' : '请选择设备'}}</button>
+		<button class="secondary-btn" bindtap="openCameraPage">查看实时摄像头</button>
+	</view>
+</view>

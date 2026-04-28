@@ -1,0 +1,17 @@
+{
+  "pages": [
+    "pages/login/login",
+    "pages/pairing/pairing",
+    "pages/camera/camera",
+    "pages/alert/alert"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#1e8de4",
+    "navigationBarTitleText": "气体泄漏检测系统",
+    "navigationBarTextStyle": "white"
+  },
+  "networkTimeout": {
+    "request": 10000
+  }
+}

@@ -1,0 +1,134 @@
+.auth-shell {
+  position: relative;
+  min-height: 100vh;
+  padding: 48rpx 32rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  box-sizing: border-box;
+  background: radial-gradient(1200rpx 700rpx at 12% 8%, #1f3f7c 0%, #090f1f 36%, #040814 100%);
+}
+
+.bg-orb {
+  position: absolute;
+  border-radius: 999rpx;
+  opacity: 0.65;
+}
+
+.orb-a {
+  width: 340rpx;
+  height: 340rpx;
+  top: 10%;
+  left: -90rpx;
+  background: radial-gradient(circle, #1de9b6 0%, rgba(29, 233, 182, 0) 70%);
+}
+
+.orb-b {
+  width: 380rpx;
+  height: 380rpx;
+  right: -120rpx;
+  bottom: -40rpx;
+  background: radial-gradient(circle, #4f8cff 0%, rgba(79, 140, 255, 0) 70%);
+}
+
+.grid-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(rgba(94, 130, 212, 0.13) 1rpx, transparent 1rpx),
+    linear-gradient(90deg, rgba(94, 130, 212, 0.13) 1rpx, transparent 1rpx);
+  background-size: 36rpx 36rpx;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.auth-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 920rpx;
+  padding: 56rpx 44rpx 40rpx;
+  border-radius: 36rpx;
+  background: rgba(13, 22, 43, 0.7);
+  border: 1rpx solid rgba(94, 145, 255, 0.35);
+  box-shadow: 0 18rpx 40rpx rgba(0, 0, 0, 0.35), inset 0 1rpx 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(9rpx);
+  box-sizing: border-box;
+}
+
+.brand-badge {
+  display: inline-block;
+  width: fit-content;
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  border: 1rpx solid rgba(167, 204, 255, 0.5);
+  color: #cbe7ff;
+  font-size: 20rpx;
+  letter-spacing: 2rpx;
+  text-transform: uppercase;
+}
+
+.brand-title {
+  margin-top: 24rpx;
+  font-size: 58rpx;
+  line-height: 1.05;
+  font-weight: 700;
+  color: #ecf3ff;
+}
+
+.muted {
+  margin-top: 16rpx;
+  color: #8faad2;
+  font-size: 28rpx;
+}
+
+
+form {
+  display: grid;
+  gap: 18rpx;
+  margin-top: 24rpx;
+}
+
+.field {
+  display: grid;
+  gap: 10rpx;
+}
+
+.label {
+  color: #dce9ff;
+  font-size: 26rpx;
+}
+
+.input {
+  height: 90rpx;
+  padding: 0 24rpx;
+  border-radius: 18rpx;
+  background: rgba(10, 22, 44, 0.52);
+  color: #ecf3ff;
+  font-size: 30rpx;
+  border: 1rpx solid rgba(145, 186, 255, 0.65);
+  box-sizing: border-box;
+}
+
+.hint {
+  margin-top: 2rpx;
+  color: #9ff2db;
+  font-size: 26rpx;
+}
+
+.hint--error {
+  color: #ff8a8a;
+}
+
+.btn-submit {
+  margin-top: 6rpx;
+  height: 92rpx;
+  line-height: 92rpx;
+  border-radius: 18rpx;
+  border: 1rpx solid rgba(83, 205, 255, 0.5);
+  color: #eafaff;
+  background: linear-gradient(135deg, #1274ff, #0fc4e7);
+  font-size: 32rpx;
+  font-weight: 600;
+}
+

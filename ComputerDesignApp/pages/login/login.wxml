@@ -1,0 +1,28 @@
+<!-- pages/login/login.wxml -->
+<view class="auth-shell">
+	<view class="bg-orb orb-a"></view>
+	<view class="bg-orb orb-b"></view>
+	<view class="grid-overlay"></view>
+
+	<view class="auth-card">
+		<view class="brand-badge">Gas Sentinel</view>
+		<view class="brand-title">智检红外</view>
+		<view class="muted">计算机设计大赛 · 迭代一小程序端</view>
+
+		<form bindsubmit="onSubmit">
+			<view class="field">
+				<text class="label">用户名</text>
+				<input class="input" placeholder="请输入用户名" value="{{username}}" bindinput="onUsernameInput" />
+			</view>
+
+			<view class="field">
+				<text class="label">密码</text>
+				<input class="input" password placeholder="请输入密码" value="{{password}}" bindinput="onPasswordInput" />
+			</view>
+
+			<view class="hint {{messageType === 'error' ? 'hint--error' : ''}}" wx:if="{{message}}">{{message}}</view>
+
+			<button class="btn-submit" formType="submit">登录</button>
+		</form>
+	</view>
+</view>

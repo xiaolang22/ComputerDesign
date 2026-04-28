@@ -1,0 +1,48 @@
+<!-- pages/alert/alert.wxml -->
+<view class="page-shell">
+	<view class="bg-orb orb-a"></view>
+	<view class="bg-orb orb-b"></view>
+	<view class="grid-overlay"></view>
+
+	<view class="panel panel--hero">
+		<view class="brand-badge">Gas Sentinel</view>
+		<view class="title">预警中心</view>
+		<view class="subtitle">按待核验、已确认有效、已标记误报分组展示报警信息</view>
+
+		<view class="status-row">
+			<view class="status-chip">当前设备：{{currentDevice}}</view>
+			<view class="status-chip status-chip--dim">{{alarmCount}} 条报警</view>
+		</view>
+	</view>
+
+	<view class="panel" wx:for="{{sections}}" wx:for-item="section" wx:key="key">
+		<view class="section-head">
+			<text class="section-title">{{section.title}}</text>
+			<text class="section-meta">{{section.count}} 条</text>
+		</view>
+
+		<view class="alert-list">
+			<view class="alert-card" wx:for="{{section.items}}" wx:for-item="alarm" wx:key="id">
+				<view class="alert-top">
+					<view>
+						<view class="alert-name">{{alarm.deviceName}}</view>
+						<view class="alert-time">{{alarm.time}}</view>
+					</view>
+					<view class="alert-tag">{{alarm.level}}</view>
+				</view>
+
+				<view class="alert-grid">
+					<view class="alert-field">置信度：{{alarm.score}}%</view>
+					<view class="alert-field">泄漏区域：{{alarm.area}}</view>
+					<view class="alert-field">泄漏量：{{alarm.amount}}</view>
+					<view class="alert-field">帧号：{{alarm.frame}}</view>
+				</view>
+
+				<view class="action-row" wx:if="{{section.key === 'pending'}}">
+					<button class="action-btn" bindtap="confirmAlarm" data-id="{{alarm.id}}">确认有效</button>
+					<button class="action-btn action-btn--ghost" bindtap="markFalseAlarm" data-id="{{alarm.id}}">标记误报</button>
+				</view>
+			</view>
+		</view>
+	</view>
+</view>
