@@ -1,1 +1,0 @@
-[{"id":1,"name":"USB-CAM-01","status":"online","type":"PHYSICAL","videoSource":"","consecutiveFrameThreshold":7,"confidenceThreshold":0.5,"alarmIntervalSeconds":5},{"id":2,"name":"USB-CAM-02","status":"offline","type":"PHYSICAL","videoSource":"","consecutiveFrameThreshold":7,"confidenceThreshold":0.5,"alarmIntervalSeconds":5}]

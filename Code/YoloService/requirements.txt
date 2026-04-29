@@ -1,5 +1,0 @@
-ultralytics
-fastapi
-uvicorn
-opencv-python
-requests
