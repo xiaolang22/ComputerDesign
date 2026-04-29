@@ -11,15 +11,23 @@ from typing import Generator
 from urllib.parse import unquote
 
 import cv2
+import numpy as np
 import requests
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
+from PIL import Image, ImageDraw, ImageFont
 from quant_engine import QuantFailure, QuantResult, compute_bbox_quant, frame_to_concentration
 from ultralytics import YOLO
 
 BASE_DIR = Path(__file__).resolve().parent
 MODEL_PATH = BASE_DIR / "best.pt"
+FONT_CANDIDATES = [
+    BASE_DIR / "msyh.ttc",
+    Path("C:/Windows/Fonts/msyh.ttc"),
+    Path("C:/Windows/Fonts/msyhbd.ttc"),
+    Path("C:/Windows/Fonts/simhei.ttf"),
+]
 DEFAULT_IMG_SIZE = 640
 DEFAULT_CONFIDENCE = 0.25
 DEFAULT_CONSECUTIVE_FRAMES = 7
@@ -68,6 +76,16 @@ def encode_frame(frame) -> str:
     return base64.b64encode(encoded.tobytes()).decode("utf-8")
 
 
+def load_alarm_overlay_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    for font_path in FONT_CANDIDATES:
+        if font_path.exists():
+            try:
+                return ImageFont.truetype(str(font_path), size)
+            except OSError:
+                continue
+    return ImageFont.load_default()
+
+
 def draw_alarm_overlay(frame, detection: dict, estimated_emission: float | None):
     rendered = frame.copy()
     bbox = detection["bbox"]
@@ -81,30 +99,39 @@ def draw_alarm_overlay(frame, detection: dict, estimated_emission: float | None)
     y2 = max(0, min(y + h, rendered.shape[0] - 1))
     cv2.rectangle(rendered, (x, y), (x2, y2), (0, 0, 255), 2)
 
+    rgb_image = cv2.cvtColor(rendered, cv2.COLOR_BGR2RGB)
+    pil_image = Image.fromarray(rgb_image)
+    draw = ImageDraw.Draw(pil_image)
+    font = load_alarm_overlay_font(18)
+
     label_text = f"目标: {detection['label']}"
     confidence_text = f"置信度: {(detection['confidence'] * 100):.1f}%"
     emission_text = "排放速率: --" if estimated_emission is None else f"排放速率: {estimated_emission:.2f} kg/h"
+    lines = [
+        (label_text, (255, 255, 255)),
+        (confidence_text, (255, 255, 0)),
+        (emission_text, (0, 255, 0)),
+    ]
 
-    font = cv2.FONT_HERSHEY_SIMPLEX
-    font_scale = 0.55
-    thickness = 2
-    line_gap = 22
-    line1_y = y - 34
-    line2_y = y - 12
-    line3_y = y + h + 24
+    line_gap = 4
+    line_heights = []
+    line_widths = []
+    for text, _ in lines:
+        left, top, right, bottom = draw.textbbox((0, 0), text, font=font)
+        line_widths.append(right - left)
+        line_heights.append(bottom - top)
 
-    if line1_y < 18:
-        line1_y = min(rendered.shape[0] - 40, y + h + 24)
-        line2_y = min(rendered.shape[0] - 18, line1_y + line_gap)
-        line3_y = min(rendered.shape[0] - 18, line2_y + line_gap)
-    elif line3_y > rendered.shape[0] - 8:
-        line3_y = max(18, y - 12)
+    total_text_height = sum(line_heights) + line_gap * (len(lines) - 1)
+    max_text_width = max(line_widths) if line_widths else 0
+    text_x = max(8, min(x, rendered.shape[1] - max_text_width - 8))
+    start_y = max(8, y - total_text_height - 8)
 
-    text_x = min(max(8, x), max(8, rendered.shape[1] - 260))
-    cv2.putText(rendered, label_text, (text_x, line1_y), font, font_scale, (255, 255, 255), thickness, cv2.LINE_AA)
-    cv2.putText(rendered, confidence_text, (text_x, line2_y), font, font_scale, (0, 255, 255), thickness, cv2.LINE_AA)
-    cv2.putText(rendered, emission_text, (text_x, line3_y), font, font_scale, (0, 255, 0), thickness, cv2.LINE_AA)
-    return rendered
+    current_y = start_y
+    for index, (text, color) in enumerate(lines):
+        draw.text((text_x, current_y), text, font=font, fill=color)
+        current_y += line_heights[index] + line_gap
+
+    return cv2.cvtColor(np.array(pil_image), cv2.COLOR_RGB2BGR)
 
 
 def build_alarm_frames(frame_buffer: deque, quant_config: dict) -> list[dict]:
