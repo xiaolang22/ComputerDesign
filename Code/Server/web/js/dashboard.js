@@ -18,7 +18,8 @@ const detectorState = {
   image: new Image(),
   selectedDeviceId: null,
   editingDeviceId: null,
-  alarmPollingTimer: null
+  alarmPollingTimer: null,
+  previewFrameSrc: null
 };
 
 function setDashboardMessage(message, isError = false) {
@@ -66,6 +67,44 @@ function renderVideo(payload) {
     : "等待检测结果";
 }
 
+function buildAlarmFrameCards(frames) {
+  if (!Array.isArray(frames) || !frames.length) {
+    return "";
+  }
+  return `
+    <div class="alarm-frame-strip">
+      <div class="alarm-frame-track">
+        ${frames.map((frame, index) => {
+          const emissionText = frame.estimatedEmissionKgPerHour == null
+            ? "--"
+            : `${Number(frame.estimatedEmissionKgPerHour).toFixed(2)} kg/h`;
+          const imageSrc = frame.frameImageBase64
+            ? `data:image/jpeg;base64,${frame.frameImageBase64}`
+            : "";
+          return `
+            <article class="alarm-frame-card">
+              <button
+                type="button"
+                class="alarm-frame-button"
+                data-action="preview-alarm-frame"
+                data-src="${imageSrc}"
+                data-meta="报警 #${index + 1} / 帧号 ${frame.frameNo || '-'}"
+              >
+                <img class="alarm-frame-image" src="${imageSrc}" alt="异常帧 ${frame.frameNo || index + 1}">
+              </button>
+              <div class="alarm-frame-meta">
+                <span>帧号：${frame.frameNo || '-'}</span>
+                <span>置信度：${((frame.confidence || 0) * 100).toFixed(1)}%</span>
+                <span>单帧排放速率：${emissionText}</span>
+              </div>
+            </article>
+          `;
+        }).join("")}
+      </div>
+    </div>
+  `;
+}
+
 function renderAlarms(alarms) {
   const pending = alarms.filter((item) => item.status === "PENDING").length;
   const confirmed = alarms.filter((item) => item.status === "CONFIRMED").length;
@@ -106,6 +145,15 @@ function renderAlarms(alarms) {
           <span class="quant-result__label">排放速率估计</span>
           <strong class="quant-result__value">${emissionText}${emissionUncertaintyText}</strong>
         </div>
+        ${item.frames && item.frames.length ? `
+          <section class="alarm-frame-panel">
+            <div class="alarm-frame-panel-head">
+              <h3 class="alarm-frame-panel-title">异常帧可视化</h3>
+              <p class="muted">共 ${item.frames.length} 帧，可横向滑动查看更多，点击图片查看大图。</p>
+            </div>
+            ${buildAlarmFrameCards(item.frames)}
+          </section>
+        ` : ""}
         ${done ? `
           <div class="review-result ${item.status === "CONFIRMED" ? "review-result--ok" : "review-result--bad"}">
             ${item.status === "CONFIRMED" ? "✓ 已确认为有效报警" : "✗ 已标记为误判"}
@@ -165,11 +213,9 @@ function drawDetections(ctx, canvas, framePayload) {
     const h = (box.h || 0) * scaleY;
     const label = `${item.label} ${(item.confidence * 100).toFixed(1)}%`;
 
-    ctx.strokeStyle = "#5dffcb";
-    ctx.fillStyle = "rgba(16, 26, 52, 0.78)";
+    ctx.strokeStyle = "#ff3b30";
+    ctx.fillStyle = "#ffb3ad";
     ctx.strokeRect(x, y, w, h);
-    ctx.fillRect(x, Math.max(0, y - 24), Math.max(140, label.length * 8), 22);
-    ctx.fillStyle = "#d6fff4";
     ctx.fillText(label, x + 8, Math.max(16, y - 8));
   });
 
@@ -274,6 +320,23 @@ function openDeviceConfig(deviceId) {
   document.getElementById("configPpmmOffset").value = device.ppmmOffset;
   document.getElementById("configQuantMinConfidence").value = device.quantMinConfidence;
   document.getElementById("deviceConfigModal").classList.remove("hidden");
+}
+
+function openAlarmFramePreview(src, metaText) {
+  if (!src) {
+    return;
+  }
+  detectorState.previewFrameSrc = src;
+  document.getElementById("alarmFramePreviewImage").src = src;
+  document.getElementById("alarmFramePreviewMeta").textContent = metaText || "异常帧预览";
+  document.getElementById("alarmFramePreviewModal").classList.remove("hidden");
+}
+
+function closeAlarmFramePreview() {
+  detectorState.previewFrameSrc = null;
+  document.getElementById("alarmFramePreviewImage").src = "";
+  document.getElementById("alarmFramePreviewMeta").textContent = "-";
+  document.getElementById("alarmFramePreviewModal").classList.add("hidden");
 }
 
 function closeDeviceConfig() {
@@ -392,6 +455,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!(target instanceof HTMLElement)) {
       return;
     }
+    const previewTarget = target.closest("[data-action='preview-alarm-frame']");
+    if (previewTarget instanceof HTMLElement) {
+      openAlarmFramePreview(previewTarget.dataset.src, previewTarget.dataset.meta);
+      return;
+    }
     const action = target.dataset.action;
     const alarmId = target.dataset.id;
     if (!action || !alarmId) {
@@ -400,6 +468,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     await reviewAlarm(Number(alarmId), action === "confirm");
   });
   document.getElementById("closeDeviceConfigButton").addEventListener("click", closeDeviceConfig);
+  document.getElementById("closeAlarmFramePreviewButton").addEventListener("click", closeAlarmFramePreview);
   document.getElementById("deviceConfigForm").addEventListener("submit", saveDeviceConfig);
 
   try {

@@ -1,6 +1,38 @@
 package com.model;
 
+import java.util.List;
+
 public class AlarmRecord {
+    public static class AlarmFrameRecord {
+        private Long frameNo;
+        private String leakRegion;
+        private double confidence;
+        private Double estimatedEmissionKgPerHour;
+        private String frameImageBase64;
+
+        public AlarmFrameRecord() {}
+
+        public AlarmFrameRecord(Long frameNo, String leakRegion, double confidence,
+                                Double estimatedEmissionKgPerHour, String frameImageBase64) {
+            this.frameNo = frameNo;
+            this.leakRegion = leakRegion;
+            this.confidence = confidence;
+            this.estimatedEmissionKgPerHour = estimatedEmissionKgPerHour;
+            this.frameImageBase64 = frameImageBase64;
+        }
+
+        public Long getFrameNo() { return frameNo; }
+        public void setFrameNo(Long frameNo) { this.frameNo = frameNo; }
+        public String getLeakRegion() { return leakRegion; }
+        public void setLeakRegion(String leakRegion) { this.leakRegion = leakRegion; }
+        public double getConfidence() { return confidence; }
+        public void setConfidence(double confidence) { this.confidence = confidence; }
+        public Double getEstimatedEmissionKgPerHour() { return estimatedEmissionKgPerHour; }
+        public void setEstimatedEmissionKgPerHour(Double estimatedEmissionKgPerHour) { this.estimatedEmissionKgPerHour = estimatedEmissionKgPerHour; }
+        public String getFrameImageBase64() { return frameImageBase64; }
+        public void setFrameImageBase64(String frameImageBase64) { this.frameImageBase64 = frameImageBase64; }
+    }
+
     private Long id;
     private String alarmTime;
     private Long userId;
@@ -13,13 +45,15 @@ public class AlarmRecord {
     private Double estimatedEmissionKgPerHour;
     private Double emissionUncertaintyKgPerHour;
     private String quantDetail;
+    private List<AlarmFrameRecord> frames;
 
     public AlarmRecord() {}
 
     public AlarmRecord(Long id, String alarmTime, Long userId, String deviceName,
                        Long frameNo, String clipPath, String leakRegion,
                        double confidence, String status, Double estimatedEmissionKgPerHour,
-                       Double emissionUncertaintyKgPerHour, String quantDetail) {
+                       Double emissionUncertaintyKgPerHour, String quantDetail,
+                       List<AlarmFrameRecord> frames) {
         this.id = id;
         this.alarmTime = alarmTime;
         this.userId = userId;
@@ -32,6 +66,7 @@ public class AlarmRecord {
         this.estimatedEmissionKgPerHour = estimatedEmissionKgPerHour;
         this.emissionUncertaintyKgPerHour = emissionUncertaintyKgPerHour;
         this.quantDetail = quantDetail;
+        this.frames = frames;
     }
 
     public Long getId() { return id; }
@@ -58,4 +93,6 @@ public class AlarmRecord {
     public void setEmissionUncertaintyKgPerHour(Double emissionUncertaintyKgPerHour) { this.emissionUncertaintyKgPerHour = emissionUncertaintyKgPerHour; }
     public String getQuantDetail() { return quantDetail; }
     public void setQuantDetail(String quantDetail) { this.quantDetail = quantDetail; }
+    public List<AlarmFrameRecord> getFrames() { return frames; }
+    public void setFrames(List<AlarmFrameRecord> frames) { this.frames = frames; }
 }

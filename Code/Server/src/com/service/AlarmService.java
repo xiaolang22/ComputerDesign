@@ -33,7 +33,7 @@ public class AlarmService {
                 null, now, userId, "USB-CAM-01",
                 10000L + System.currentTimeMillis() % 10000,
                 "clips/mock.mp4", "x:120,y:95,w:70,h:55",
-                0.87, "PENDING", null, null, null
+                0.87, "PENDING", null, null, null, null
         );
         return alarmDao.save(alarm);
     }
@@ -42,7 +42,8 @@ public class AlarmService {
                                            String clipPath, String leakRegion, double confidence,
                                            Double estimatedEmissionKgPerHour,
                                            Double emissionUncertaintyKgPerHour,
-                                           String quantDetail) {
+                                           String quantDetail,
+                                           List<AlarmRecord.AlarmFrameRecord> frames) {
         if (frameNo == null) {
             throw new IllegalArgumentException("帧号不能为空");
         }
@@ -68,7 +69,8 @@ public class AlarmService {
                 "PENDING",
                 estimatedEmissionKgPerHour,
                 emissionUncertaintyKgPerHour,
-                quantDetail
+                quantDetail,
+                frames
         );
         return alarmDao.save(alarm);
     }

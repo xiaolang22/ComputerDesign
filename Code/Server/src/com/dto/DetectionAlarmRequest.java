@@ -1,5 +1,8 @@
 package com.dto;
 
+import com.model.AlarmRecord;
+import java.util.List;
+
 public class DetectionAlarmRequest {
     private Long userId;
     private String deviceName;
@@ -10,6 +13,7 @@ public class DetectionAlarmRequest {
     private Double estimatedEmissionKgPerHour;
     private Double emissionUncertaintyKgPerHour;
     private String quantDetail;
+    private List<AlarmRecord.AlarmFrameRecord> frames;
 
     public DetectionAlarmRequest() {
     }
@@ -84,5 +88,13 @@ public class DetectionAlarmRequest {
 
     public void setQuantDetail(String quantDetail) {
         this.quantDetail = quantDetail;
+    }
+
+    public List<AlarmRecord.AlarmFrameRecord> getFrames() {
+        return frames;
+    }
+
+    public void setFrames(List<AlarmRecord.AlarmFrameRecord> frames) {
+        this.frames = frames;
     }
 }

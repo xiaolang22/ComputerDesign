@@ -68,6 +68,75 @@ def encode_frame(frame) -> str:
     return base64.b64encode(encoded.tobytes()).decode("utf-8")
 
 
+def draw_alarm_overlay(frame, detection: dict, estimated_emission: float | None):
+    rendered = frame.copy()
+    bbox = detection["bbox"]
+    x = int(round(bbox["x"]))
+    y = int(round(bbox["y"]))
+    w = int(round(bbox["w"]))
+    h = int(round(bbox["h"]))
+    x = max(0, min(x, rendered.shape[1] - 1))
+    y = max(0, min(y, rendered.shape[0] - 1))
+    x2 = max(0, min(x + w, rendered.shape[1] - 1))
+    y2 = max(0, min(y + h, rendered.shape[0] - 1))
+    cv2.rectangle(rendered, (x, y), (x2, y2), (0, 0, 255), 2)
+
+    label_text = f"目标: {detection['label']}"
+    confidence_text = f"置信度: {(detection['confidence'] * 100):.1f}%"
+    emission_text = "排放速率: --" if estimated_emission is None else f"排放速率: {estimated_emission:.2f} kg/h"
+
+    font = cv2.FONT_HERSHEY_SIMPLEX
+    font_scale = 0.55
+    thickness = 2
+    line_gap = 22
+    line1_y = y - 34
+    line2_y = y - 12
+    line3_y = y + h + 24
+
+    if line1_y < 18:
+        line1_y = min(rendered.shape[0] - 40, y + h + 24)
+        line2_y = min(rendered.shape[0] - 18, line1_y + line_gap)
+        line3_y = min(rendered.shape[0] - 18, line2_y + line_gap)
+    elif line3_y > rendered.shape[0] - 8:
+        line3_y = max(18, y - 12)
+
+    text_x = min(max(8, x), max(8, rendered.shape[1] - 260))
+    cv2.putText(rendered, label_text, (text_x, line1_y), font, font_scale, (255, 255, 255), thickness, cv2.LINE_AA)
+    cv2.putText(rendered, confidence_text, (text_x, line2_y), font, font_scale, (0, 255, 255), thickness, cv2.LINE_AA)
+    cv2.putText(rendered, emission_text, (text_x, line3_y), font, font_scale, (0, 255, 0), thickness, cv2.LINE_AA)
+    return rendered
+
+
+def build_alarm_frames(frame_buffer: deque, quant_config: dict) -> list[dict]:
+    alarm_frames = []
+    for item in frame_buffer:
+        detection = item.get("detection")
+        if detection is None:
+            continue
+        conc_2d = frame_to_concentration(item["frame"], quant_config["ppmm_scale"], quant_config["ppmm_offset"])
+        quant_result, _ = compute_bbox_quant(
+            conc_2d=conc_2d,
+            bbox_xywh=detection["bbox"],
+            confidence=detection["confidence"],
+            pixel_size_meters=quant_config["pixel_size_meters"],
+            wind_speed_meters_per_second=quant_config["wind_speed_meters_per_second"],
+            wind_speed_std_meters_per_second=quant_config["wind_speed_std_meters_per_second"],
+            fetch_uncertainty_fraction=quant_config["fetch_uncertainty_fraction"],
+            quant_min_confidence=quant_config["quant_min_confidence"],
+        )
+        estimated_emission = None if quant_result is None else quant_result.q_kg_hr
+        rendered = draw_alarm_overlay(item["frame"], detection, estimated_emission)
+        bbox = detection["bbox"]
+        alarm_frames.append({
+            "frameNo": item.get("frameNo"),
+            "leakRegion": f"x:{bbox['x']},y:{bbox['y']},w:{bbox['w']},h:{bbox['h']}",
+            "confidence": detection["confidence"],
+            "estimatedEmissionKgPerHour": estimated_emission,
+            "frameImageBase64": encode_frame(rendered),
+        })
+    return alarm_frames
+
+
 def build_payload(result, frame, frame_no: int, video_name: str, device_name: str) -> dict:
     detections = []
     names = result.names if hasattr(result, "names") else {}
@@ -181,11 +250,12 @@ def compute_alarm_quantification(frame_buffer: deque, quant_config: dict, video_
 
 
 def post_alarm(payload: dict, detection: dict, estimated_emission: float | None,
-               emission_uncertainty: float | None, quant_detail: str | None) -> bool:
+               emission_uncertainty: float | None, quant_detail: str | None,
+               alarm_frames: list[dict]) -> bool:
     bbox = detection["bbox"]
     leak_region = f"x:{bbox['x']},y:{bbox['y']},w:{bbox['w']},h:{bbox['h']}"
     try:
-        requests.post(
+        response = requests.post(
             ALARM_API_URL,
             json={
                 "userId": 1,
@@ -197,11 +267,16 @@ def post_alarm(payload: dict, detection: dict, estimated_emission: float | None,
                 "estimatedEmissionKgPerHour": estimated_emission,
                 "emissionUncertaintyKgPerHour": emission_uncertainty,
                 "quantDetail": quant_detail,
+                "frames": alarm_frames,
             },
             timeout=1.5,
         )
+        if not response.ok:
+            print(f"[ALARM-POST-FAIL] status={response.status_code} body={response.text}")
+            return False
         return True
-    except requests.RequestException:
+    except requests.RequestException as exc:
+        print(f"[ALARM-POST-ERROR] error={exc}")
         return False
 
 
@@ -313,12 +388,14 @@ def stream_frames(
                         quant_config,
                         video_path.name,
                     )
+                    alarm_frames = build_alarm_frames(frame_buffer, quant_config)
                     alarm_posted = post_alarm(
                         payload,
                         qualified_detection,
                         estimated_emission,
                         emission_uncertainty,
                         quant_detail,
+                        alarm_frames,
                     )
                     if alarm_posted:
                         last_alarm_at = now

@@ -139,6 +139,20 @@
         </div>
     </section>
 
+    <section id="alarmFramePreviewModal" class="modal hidden">
+        <div class="modal-backdrop"></div>
+        <div class="modal-card modal-card--wide panel">
+            <div class="modal-head">
+                <div>
+                    <h2>异常帧大图预览</h2>
+                    <p id="alarmFramePreviewMeta" class="muted">-</p>
+                </div>
+                <button id="closeAlarmFramePreviewButton" type="button" class="btn-ghost btn-sm">关闭</button>
+            </div>
+            <img id="alarmFramePreviewImage" class="alarm-frame-preview-image" alt="异常帧大图预览">
+        </div>
+    </section>
+
     <p id="dashboardMessage" class="hint"></p>
 </main>
 <script src="../js/dashboard.js"></script>
