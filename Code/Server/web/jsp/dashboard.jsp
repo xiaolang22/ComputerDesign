@@ -71,18 +71,69 @@
                 <button id="closeDeviceConfigButton" type="button" class="btn-ghost btn-sm">关闭</button>
             </div>
             <form id="deviceConfigForm" class="device-config-form">
-                <label>
-                    连续帧数阈值 n
-                    <input id="configConsecutiveFrameThreshold" type="number" min="1" step="1" required>
-                </label>
-                <label>
-                    置信度阈值 c
-                    <input id="configConfidenceThreshold" type="number" min="0.01" max="1" step="0.01" required>
-                </label>
-                <label>
-                    报警间隔时间 t（秒）
-                    <input id="configAlarmIntervalSeconds" type="number" min="0" step="1" required>
-                </label>
+                <section class="config-section">
+                    <div class="config-section-head">
+                        <h3 class="config-section-title">报警条件</h3>
+                        <p class="config-section-desc">配置视频流在什么条件下触发报警，控制连续命中、置信度门槛和重复报警间隔。</p>
+                    </div>
+                    <label>
+                        连续帧数阈值 n
+                        <span class="config-field-desc">连续多少帧检测到目标后，才允许触发一次报警。</span>
+                        <input id="configConsecutiveFrameThreshold" type="number" min="1" step="1" required>
+                    </label>
+                    <label>
+                        置信度阈值 c
+                        <span class="config-field-desc">只有检测框置信度高于该阈值时，才计入连续命中帧。</span>
+                        <input id="configConfidenceThreshold" type="number" min="0.01" max="1" step="0.01" required>
+                    </label>
+                    <label>
+                        报警间隔时间 t（秒）
+                        <span class="config-field-desc">报警触发后进入静默时间，静默期内即使持续检出也不重复报警。</span>
+                        <input id="configAlarmIntervalSeconds" type="number" min="0" step="1" required>
+                    </label>
+                </section>
+
+                <section class="config-section">
+                    <div class="config-section-head">
+                        <h3 class="config-section-title">定量检测参数</h3>
+                        <p class="config-section-desc">配置排放速率估算所需的像素尺度、风速和浓度映射参数，用于计算报警记录中的排放速率估计值。</p>
+                    </div>
+                    <label>
+                        像素尺寸（米/像素）
+                        <span class="config-field-desc">单个像素对应的真实世界长度，用于把检测框尺寸换算到实际空间。</span>
+                        <input id="configPixelSizeMeters" type="number" min="0.0001" step="0.0001" required>
+                    </label>
+                    <label>
+                        风速（米/秒）
+                        <span class="config-field-desc">用于将羽流浓度积分换算为排放速率的现场风速。</span>
+                        <input id="configWindSpeedMetersPerSecond" type="number" min="0.0001" step="0.1" required>
+                    </label>
+                    <label>
+                        风速标准差（米/秒）
+                        <span class="config-field-desc">用于估算排放速率不确定度的风速波动范围。</span>
+                        <input id="configWindSpeedStdMetersPerSecond" type="number" min="0" step="0.1" required>
+                    </label>
+                    <label>
+                        fetch 长度相对不确定度
+                        <span class="config-field-desc">用于描述羽流长度估计误差，参与定量结果的不确定度计算。</span>
+                        <input id="configFetchUncertaintyFraction" type="number" min="0" step="0.01" required>
+                    </label>
+                    <label>
+                        浓度比例系数
+                        <span class="config-field-desc">用于把图像像素值线性映射为浓度长度值的比例项。</span>
+                        <input id="configPpmmScale" type="number" min="0" step="0.01" required>
+                    </label>
+                    <label>
+                        浓度偏移量
+                        <span class="config-field-desc">用于把图像像素值线性映射为浓度长度值的偏移项。</span>
+                        <input id="configPpmmOffset" type="number" step="0.01" required>
+                    </label>
+                    <label>
+                        定量最低置信度
+                        <span class="config-field-desc">只有检测框置信度达到该阈值时，才参与排放速率估算。</span>
+                        <input id="configQuantMinConfidence" type="number" min="0.01" max="1" step="0.01" required>
+                    </label>
+                </section>
                 <button id="saveDeviceConfigButton" type="submit" class="btn-login">保存参数</button>
             </form>
         </div>

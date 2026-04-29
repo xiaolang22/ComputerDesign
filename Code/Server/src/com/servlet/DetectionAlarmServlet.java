@@ -31,7 +31,10 @@ public class DetectionAlarmServlet extends HttpServlet {
                     req.getFrameNo(),
                     req.getClipPath(),
                     req.getLeakRegion(),
-                    req.getConfidence()
+                    req.getConfidence(),
+                    req.getEstimatedEmissionKgPerHour(),
+                    req.getEmissionUncertaintyKgPerHour(),
+                    req.getQuantDetail()
             );
             ResponseUtil.writeSuccess(response, "检测报警写入成功", alarm);
         } catch (IllegalArgumentException e) {

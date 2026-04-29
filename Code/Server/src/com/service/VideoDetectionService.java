@@ -88,6 +88,13 @@ public class VideoDetectionService {
                 + "&deviceName=" + URLEncoder.encode(device.getName(), StandardCharsets.UTF_8)
                 + "&consecutiveFrames=" + device.getConsecutiveFrameThreshold()
                 + "&confidenceThreshold=" + device.getConfidenceThreshold()
-                + "&alarmIntervalSeconds=" + device.getAlarmIntervalSeconds();
+                + "&alarmIntervalSeconds=" + device.getAlarmIntervalSeconds()
+                + "&pixelSizeMeters=" + device.getPixelSizeMeters()
+                + "&windSpeedMetersPerSecond=" + device.getWindSpeedMetersPerSecond()
+                + "&windSpeedStdMetersPerSecond=" + device.getWindSpeedStdMetersPerSecond()
+                + "&fetchUncertaintyFraction=" + device.getFetchUncertaintyFraction()
+                + "&ppmmScale=" + device.getPpmmScale()
+                + "&ppmmOffset=" + device.getPpmmOffset()
+                + "&quantMinConfidence=" + device.getQuantMinConfidence();
     }
 }

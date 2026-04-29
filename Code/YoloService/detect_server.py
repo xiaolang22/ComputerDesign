@@ -4,6 +4,7 @@ import base64
 import json
 import os
 import time
+from collections import deque
 from datetime import datetime
 from pathlib import Path
 from typing import Generator
@@ -14,6 +15,7 @@ import requests
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
+from quant_engine import QuantFailure, QuantResult, compute_bbox_quant, frame_to_concentration
 from ultralytics import YOLO
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -23,6 +25,13 @@ DEFAULT_CONFIDENCE = 0.25
 DEFAULT_CONSECUTIVE_FRAMES = 7
 DEFAULT_CONFIDENCE_THRESHOLD = 0.5
 DEFAULT_ALARM_INTERVAL_SECONDS = 5
+DEFAULT_PIXEL_SIZE_METERS = 1.0
+DEFAULT_WIND_SPEED_METERS_PER_SECOND = 3.0
+DEFAULT_WIND_SPEED_STD_METERS_PER_SECOND = 0.5
+DEFAULT_FETCH_UNCERTAINTY_FRACTION = 0.10
+DEFAULT_PPMM_SCALE = 1.0
+DEFAULT_PPMM_OFFSET = 0.0
+DEFAULT_QUANT_MIN_CONFIDENCE = 0.25
 ALARM_API_URL = os.getenv("COMPUTER_DESIGN_ALARM_API", "http://127.0.0.1:8081/ComputerDesign/api/alarms/detected")
 PERF_LOG_INTERVAL = 30
 
@@ -63,6 +72,7 @@ def build_payload(result, frame, frame_no: int, video_name: str, device_name: st
     detections = []
     names = result.names if hasattr(result, "names") else {}
     boxes = result.boxes
+    best_detection = None
     if boxes is not None:
         for box in boxes:
             coords = box.xyxy[0].tolist()
@@ -70,7 +80,7 @@ def build_payload(result, frame, frame_no: int, video_name: str, device_name: st
             cls_idx = int(box.cls[0].item()) if box.cls is not None else 0
             label = names.get(cls_idx, str(cls_idx)) if isinstance(names, dict) else str(cls_idx)
             confidence = float(box.conf[0].item()) if box.conf is not None else 0.0
-            detections.append({
+            detection = {
                 "label": label,
                 "confidence": confidence,
                 "bbox": {
@@ -79,7 +89,12 @@ def build_payload(result, frame, frame_no: int, video_name: str, device_name: st
                     "w": round(max(0.0, x2 - x1), 2),
                     "h": round(max(0.0, y2 - y1), 2),
                 },
-            })
+            }
+            if best_detection is None or detection["confidence"] > best_detection["confidence"]:
+                best_detection = detection
+
+    if best_detection is not None:
+        detections.append(best_detection)
 
     return {
         "frameNo": frame_no,
@@ -100,7 +115,73 @@ def pick_alarm_detection(payload: dict, confidence_threshold: float) -> dict | N
     return max(qualified, key=lambda detection: detection["confidence"])
 
 
-def post_alarm(payload: dict, detection: dict) -> bool:
+def aggregate_quant_results(quant_results: list[QuantResult]) -> tuple[float | None, float | None, str | None]:
+    if not quant_results:
+        return None, None, None
+    count = len(quant_results)
+    avg_q = sum(item.q_kg_hr for item in quant_results) / count
+    avg_q_unc = sum(item.q_unc_kg_hr for item in quant_results) / count
+    detail = {
+        "frames": count,
+        "fetchMetersAvg": sum(item.fetch_m for item in quant_results) / count,
+        "sigmaCAvg": sum(item.sigma_c for item in quant_results) / count,
+        "sigmaWAvg": sum(item.sigma_w for item in quant_results) / count,
+        "sigmaFAvg": sum(item.sigma_f for item in quant_results) / count,
+        "cQMaskAvg": sum(item.c_q_mask_kg_hr_mpers for item in quant_results) / count,
+        "sumCSqrdAvg": sum(item.sum_c_sqrd for item in quant_results) / count,
+    }
+    return avg_q, avg_q_unc, json.dumps(detail, ensure_ascii=False)
+
+
+def log_quant_failures(video_name: str, frame_nos: list[int], failures: list[QuantFailure], quant_config: dict) -> None:
+    reason_counts = {}
+    for failure in failures:
+        reason_counts[failure.reason] = reason_counts.get(failure.reason, 0) + 1
+    print(
+        "[QUANT-EMPTY] "
+        f"video={video_name} "
+        f"frames={frame_nos} "
+        f"reasons={json.dumps(reason_counts, ensure_ascii=False)} "
+        f"quantMinConfidence={quant_config['quant_min_confidence']:.4f} "
+        f"pixelSizeMeters={quant_config['pixel_size_meters']:.6f} "
+        f"windSpeed={quant_config['wind_speed_meters_per_second']:.4f}"
+    )
+    for index, failure in enumerate(failures, start=1):
+        print(f"[QUANT-EMPTY-DETAIL] item={index} reason={failure.reason} detail={failure.detail}")
+
+
+def compute_alarm_quantification(frame_buffer: deque, quant_config: dict, video_name: str) -> tuple[float | None, float | None, str | None]:
+    quant_results = []
+    failures = []
+    frame_nos = []
+    for item in frame_buffer:
+        detection = item.get("detection")
+        if detection is None:
+            failures.append(QuantFailure(reason="missing_detection", detail=f"frameNo={item.get('frameNo')}"))
+            continue
+        frame_nos.append(item.get("frameNo"))
+        conc_2d = frame_to_concentration(item["frame"], quant_config["ppmm_scale"], quant_config["ppmm_offset"])
+        quant_result, failure = compute_bbox_quant(
+            conc_2d=conc_2d,
+            bbox_xywh=detection["bbox"],
+            confidence=detection["confidence"],
+            pixel_size_meters=quant_config["pixel_size_meters"],
+            wind_speed_meters_per_second=quant_config["wind_speed_meters_per_second"],
+            wind_speed_std_meters_per_second=quant_config["wind_speed_std_meters_per_second"],
+            fetch_uncertainty_fraction=quant_config["fetch_uncertainty_fraction"],
+            quant_min_confidence=quant_config["quant_min_confidence"],
+        )
+        if quant_result is not None:
+            quant_results.append(quant_result)
+        elif failure is not None:
+            failures.append(failure)
+    if not quant_results and failures:
+        log_quant_failures(video_name, frame_nos, failures, quant_config)
+    return aggregate_quant_results(quant_results)
+
+
+def post_alarm(payload: dict, detection: dict, estimated_emission: float | None,
+               emission_uncertainty: float | None, quant_detail: str | None) -> bool:
     bbox = detection["bbox"]
     leak_region = f"x:{bbox['x']},y:{bbox['y']},w:{bbox['w']},h:{bbox['h']}"
     try:
@@ -113,6 +194,9 @@ def post_alarm(payload: dict, detection: dict) -> bool:
                 "clipPath": f"uploads/{payload['videoName']}",
                 "leakRegion": leak_region,
                 "confidence": detection["confidence"],
+                "estimatedEmissionKgPerHour": estimated_emission,
+                "emissionUncertaintyKgPerHour": emission_uncertainty,
+                "quantDetail": quant_detail,
             },
             timeout=1.5,
         )
@@ -171,6 +255,7 @@ def stream_frames(
     consecutive_frames: int,
     confidence_threshold: float,
     alarm_interval_seconds: int,
+    quant_config: dict,
 ) -> Generator[str, None, None]:
     capture = cv2.VideoCapture(str(video_path))
     if not capture.isOpened():
@@ -187,6 +272,7 @@ def stream_frames(
     frame_no = 0
     consecutive_hits = 0
     last_alarm_at = 0.0
+    frame_buffer = deque(maxlen=consecutive_frames)
 
     try:
         while True:
@@ -212,14 +298,32 @@ def stream_frames(
             alarm_posted = False
             if qualified_detection is None:
                 consecutive_hits = 0
+                frame_buffer.clear()
             else:
                 consecutive_hits += 1
+                frame_buffer.append({
+                    "frame": frame.copy(),
+                    "detection": qualified_detection,
+                    "frameNo": frame_no,
+                })
                 cooldown_ready = now - last_alarm_at >= alarm_interval_seconds
                 if consecutive_hits >= consecutive_frames and cooldown_ready:
-                    alarm_posted = post_alarm(payload, qualified_detection)
+                    estimated_emission, emission_uncertainty, quant_detail = compute_alarm_quantification(
+                        frame_buffer,
+                        quant_config,
+                        video_path.name,
+                    )
+                    alarm_posted = post_alarm(
+                        payload,
+                        qualified_detection,
+                        estimated_emission,
+                        emission_uncertainty,
+                        quant_detail,
+                    )
                     if alarm_posted:
                         last_alarm_at = now
                     consecutive_hits = 0
+                    frame_buffer.clear()
             t_alarm_end = time.perf_counter()
 
             t_yield_start = time.perf_counter()
@@ -261,12 +365,28 @@ def detect_stream(
     consecutiveFrames: int = Query(DEFAULT_CONSECUTIVE_FRAMES),
     confidenceThreshold: float = Query(DEFAULT_CONFIDENCE_THRESHOLD),
     alarmIntervalSeconds: int = Query(DEFAULT_ALARM_INTERVAL_SECONDS),
+    pixelSizeMeters: float = Query(DEFAULT_PIXEL_SIZE_METERS),
+    windSpeedMetersPerSecond: float = Query(DEFAULT_WIND_SPEED_METERS_PER_SECOND),
+    windSpeedStdMetersPerSecond: float = Query(DEFAULT_WIND_SPEED_STD_METERS_PER_SECOND),
+    fetchUncertaintyFraction: float = Query(DEFAULT_FETCH_UNCERTAINTY_FRACTION),
+    ppmmScale: float = Query(DEFAULT_PPMM_SCALE),
+    ppmmOffset: float = Query(DEFAULT_PPMM_OFFSET),
+    quantMinConfidence: float = Query(DEFAULT_QUANT_MIN_CONFIDENCE),
 ) -> StreamingResponse:
     video_path = resolve_video_path(videoName, uploadsDir)
     consecutive_frames = max(1, consecutiveFrames)
     threshold = min(max(confidenceThreshold, 0.0), 1.0)
     interval_seconds = max(0, alarmIntervalSeconds)
+    quant_config = {
+        "pixel_size_meters": max(pixelSizeMeters, 0.0001),
+        "wind_speed_meters_per_second": max(windSpeedMetersPerSecond, 0.0001),
+        "wind_speed_std_meters_per_second": max(windSpeedStdMetersPerSecond, 0.0),
+        "fetch_uncertainty_fraction": max(fetchUncertaintyFraction, 0.0),
+        "ppmm_scale": max(ppmmScale, 0.0),
+        "ppmm_offset": ppmmOffset,
+        "quant_min_confidence": min(max(quantMinConfidence, 0.0), 1.0),
+    }
     return StreamingResponse(
-        stream_frames(video_path, conf, deviceName, consecutive_frames, threshold, interval_seconds),
+        stream_frames(video_path, conf, deviceName, consecutive_frames, threshold, interval_seconds, quant_config),
         media_type="text/event-stream"
     )

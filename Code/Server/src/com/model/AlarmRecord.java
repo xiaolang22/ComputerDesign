@@ -10,12 +10,16 @@ public class AlarmRecord {
     private String leakRegion;
     private double confidence;
     private String status;
+    private Double estimatedEmissionKgPerHour;
+    private Double emissionUncertaintyKgPerHour;
+    private String quantDetail;
 
     public AlarmRecord() {}
 
     public AlarmRecord(Long id, String alarmTime, Long userId, String deviceName,
                        Long frameNo, String clipPath, String leakRegion,
-                       double confidence, String status) {
+                       double confidence, String status, Double estimatedEmissionKgPerHour,
+                       Double emissionUncertaintyKgPerHour, String quantDetail) {
         this.id = id;
         this.alarmTime = alarmTime;
         this.userId = userId;
@@ -25,6 +29,9 @@ public class AlarmRecord {
         this.leakRegion = leakRegion;
         this.confidence = confidence;
         this.status = status;
+        this.estimatedEmissionKgPerHour = estimatedEmissionKgPerHour;
+        this.emissionUncertaintyKgPerHour = emissionUncertaintyKgPerHour;
+        this.quantDetail = quantDetail;
     }
 
     public Long getId() { return id; }
@@ -45,4 +52,10 @@ public class AlarmRecord {
     public void setConfidence(double confidence) { this.confidence = confidence; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public Double getEstimatedEmissionKgPerHour() { return estimatedEmissionKgPerHour; }
+    public void setEstimatedEmissionKgPerHour(Double estimatedEmissionKgPerHour) { this.estimatedEmissionKgPerHour = estimatedEmissionKgPerHour; }
+    public Double getEmissionUncertaintyKgPerHour() { return emissionUncertaintyKgPerHour; }
+    public void setEmissionUncertaintyKgPerHour(Double emissionUncertaintyKgPerHour) { this.emissionUncertaintyKgPerHour = emissionUncertaintyKgPerHour; }
+    public String getQuantDetail() { return quantDetail; }
+    public void setQuantDetail(String quantDetail) { this.quantDetail = quantDetail; }
 }

@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python *)",
+      "Read(//c/Users/25162/.claude/plans/**)",
+      "Bash(mkdir -p \"C:/Users/25162/.claude/plans\")"
+    ]
+  }
+}

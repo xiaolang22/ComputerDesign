@@ -83,6 +83,12 @@ function renderAlarms(alarms) {
 
   list.innerHTML = alarms.map((item) => {
     const done = item.status !== "PENDING";
+    const emissionText = item.estimatedEmissionKgPerHour == null
+      ? "--"
+      : `${Number(item.estimatedEmissionKgPerHour).toFixed(2)} kg/h`;
+    const emissionUncertaintyText = item.emissionUncertaintyKgPerHour == null
+      ? ""
+      : ` ± ${Number(item.emissionUncertaintyKgPerHour).toFixed(2)} kg/h`;
     return `
       <article class="alert-item ${done ? "alert-item--done" : ""}">
         <div class="alert-item-top">
@@ -96,6 +102,10 @@ function renderAlarms(alarms) {
           <span>帧号：${item.frameNo}</span>
         </div>
         <p class="muted alert-time">时间：${item.alarmTime} &nbsp;|&nbsp; 区域：${item.leakRegion}</p>
+        <div class="quant-result">
+          <span class="quant-result__label">排放速率估计</span>
+          <strong class="quant-result__value">${emissionText}${emissionUncertaintyText}</strong>
+        </div>
         ${done ? `
           <div class="review-result ${item.status === "CONFIRMED" ? "review-result--ok" : "review-result--bad"}">
             ${item.status === "CONFIRMED" ? "✓ 已确认为有效报警" : "✗ 已标记为误判"}
@@ -256,6 +266,13 @@ function openDeviceConfig(deviceId) {
   document.getElementById("configConsecutiveFrameThreshold").value = device.consecutiveFrameThreshold;
   document.getElementById("configConfidenceThreshold").value = device.confidenceThreshold;
   document.getElementById("configAlarmIntervalSeconds").value = device.alarmIntervalSeconds;
+  document.getElementById("configPixelSizeMeters").value = device.pixelSizeMeters;
+  document.getElementById("configWindSpeedMetersPerSecond").value = device.windSpeedMetersPerSecond;
+  document.getElementById("configWindSpeedStdMetersPerSecond").value = device.windSpeedStdMetersPerSecond;
+  document.getElementById("configFetchUncertaintyFraction").value = device.fetchUncertaintyFraction;
+  document.getElementById("configPpmmScale").value = device.ppmmScale;
+  document.getElementById("configPpmmOffset").value = device.ppmmOffset;
+  document.getElementById("configQuantMinConfidence").value = device.quantMinConfidence;
   document.getElementById("deviceConfigModal").classList.remove("hidden");
 }
 
@@ -278,7 +295,14 @@ async function saveDeviceConfig(event) {
       deviceId: detectorState.editingDeviceId,
       consecutiveFrameThreshold: Number(document.getElementById("configConsecutiveFrameThreshold").value),
       confidenceThreshold: Number(document.getElementById("configConfidenceThreshold").value),
-      alarmIntervalSeconds: Number(document.getElementById("configAlarmIntervalSeconds").value)
+      alarmIntervalSeconds: Number(document.getElementById("configAlarmIntervalSeconds").value),
+      pixelSizeMeters: Number(document.getElementById("configPixelSizeMeters").value),
+      windSpeedMetersPerSecond: Number(document.getElementById("configWindSpeedMetersPerSecond").value),
+      windSpeedStdMetersPerSecond: Number(document.getElementById("configWindSpeedStdMetersPerSecond").value),
+      fetchUncertaintyFraction: Number(document.getElementById("configFetchUncertaintyFraction").value),
+      ppmmScale: Number(document.getElementById("configPpmmScale").value),
+      ppmmOffset: Number(document.getElementById("configPpmmOffset").value),
+      quantMinConfidence: Number(document.getElementById("configQuantMinConfidence").value)
     })
   });
   closeDeviceConfig();
