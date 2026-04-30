@@ -1,0 +1,35 @@
+<view class="page-header">
+  <text class="page-title">远程监控</text>
+  <view class="status-dot-wrap">
+    <view class="status-dot {{streaming ? 'dot-on' : 'dot-off'}}"></view>
+    <text class="status-text">{{streaming ? '监控中' : '已停止'}}</text>
+  </view>
+</view>
+
+<view class="panel canvas-panel">
+  <view wx:if="{{!frameData}}" class="empty">等待检测服务推送画面…</view>
+  <image wx:else src="{{frameData}}" class="frame-img" mode="aspectFit" />
+  <view class="frame-meta">
+    <text class="meta-text">{{deviceName}}</text>
+    <text class="meta-text accent">{{detectionCount}} 个目标</text>
+    <text class="meta-text">{{timestamp}}</text>
+  </view>
+</view>
+
+<view class="panel detections-panel" wx:if="{{detections.length > 0}}">
+  <text class="section-title">检测结果</text>
+  <view class="divider"></view>
+  <view wx:for="{{detections}}" wx:key="index" class="det-row">
+    <text class="det-label">{{item.label}}</text>
+    <view class="det-bar-wrap">
+      <view class="det-bar" style="width:{{item.pct}}%"></view>
+    </view>
+    <text class="det-conf accent">{{item.pct}}%</text>
+  </view>
+</view>
+
+<view class="btn-row">
+  <view class="btn {{streaming ? 'btn-stop' : 'btn-start'}}" bindtap="toggleStream">
+    {{streaming ? '停止监控' : '开始监控'}}
+  </view>
+</view>

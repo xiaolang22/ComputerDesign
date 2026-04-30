@@ -1,0 +1,100 @@
+/* app.wxss — 与 PC 端 styles.css 完全对齐 */
+page {
+  background-color: #090f1f;
+  color: #ecf3ff;
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+
+/* 面板（对应 .panel / .auth-card） */
+.panel {
+  background: rgba(13, 22, 43, 0.62);
+  border: 1rpx solid rgba(94, 145, 255, 0.35);
+  border-radius: 18rpx;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+  backdrop-filter: blur(9px);
+  padding: 28rpx;
+  margin: 16rpx 24rpx;
+}
+
+/* 注册模式面板边框（对应 .auth-card--register） */
+.panel-register { border-color: rgba(248, 140, 6, 0.45); }
+
+/* 强调色（对应 --accent: #2dd4bf） */
+.accent { color: #2dd4bf; }
+
+/* 状态标签（对应 .badge） */
+.badge {
+  display: inline-block;
+  padding: 4rpx 20rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+.badge-pending  { background: rgba(255,160,40,0.2);   color: #ffc56a; border: 1rpx solid rgba(255,160,40,0.6); }
+.badge-confirmed{ background: rgba(50,210,140,0.15);  color: #6fffc0; border: 1rpx solid rgba(50,210,140,0.5); }
+.badge-rejected { background: rgba(160,160,180,0.15); color: #b0b8cc; border: 1rpx solid rgba(160,160,180,0.4); }
+.badge-online   { background: rgba(45,212,191,0.15);  color: #2dd4bf; border: 1rpx solid rgba(45,212,191,0.4); }
+
+/* 分割线 */
+.divider {
+  height: 1rpx;
+  background: rgba(94, 145, 255, 0.2);
+  margin: 16rpx 0;
+}
+
+/* 空状态 */
+.empty {
+  text-align: center;
+  color: #8faad2;
+  padding: 60rpx 0;
+  font-size: 26rpx;
+}
+
+/* 主按钮（对应 .btn-login） */
+.btn-primary {
+  border: 1rpx solid rgba(83, 205, 255, 0.5);
+  color: #eafaff;
+  background: linear-gradient(135deg, #1274ff, #0fc4e7);
+  border-radius: 11rpx;
+  padding: 20rpx 28rpx;
+  text-align: center;
+  font-weight: 600;
+  font-size: 30rpx;
+}
+
+/* 次按钮（对应 .btn-register） */
+.btn-secondary {
+  border: 1rpx solid rgba(255, 160, 80, 0.5);
+  color: #fff3e0;
+  background: linear-gradient(135deg, #e85d04, #f48c06);
+  border-radius: 11rpx;
+  padding: 20rpx 28rpx;
+  text-align: center;
+  font-weight: 600;
+  font-size: 30rpx;
+}
+
+/* 幽灵按钮 */
+.btn-ghost {
+  background: rgba(20, 39, 76, 0.6);
+  border: 1rpx solid rgba(137, 170, 222, 0.5);
+  color: #ecf3ff;
+  border-radius: 11rpx;
+  padding: 16rpx 24rpx;
+  text-align: center;
+  font-size: 26rpx;
+}
+
+/* stat chip（对应 .stat-chip） */
+.stat-chip {
+  display: inline-block;
+  padding: 6rpx 24rpx;
+  border-radius: 999rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+.stat-pending  { background: rgba(255,160,40,0.15);   border: 1rpx solid rgba(255,160,40,0.5);   color: #ffc56a; }
+.stat-confirmed{ background: rgba(50,210,140,0.12);   border: 1rpx solid rgba(50,210,140,0.4);   color: #6fffc0; }
+.stat-rejected { background: rgba(160,160,180,0.12);  border: 1rpx solid rgba(160,160,180,0.35); color: #b0b8cc; }

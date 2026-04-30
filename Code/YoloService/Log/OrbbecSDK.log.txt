@@ -1,0 +1,11 @@
+[04/30 00:48:26.362831][warning][2832][UsbEnumeratorLibusb.cpp:399] Failed to open USB device: error=Operation not supported or unimplemented on this platform. Try again
+[04/30 00:48:26.424710][warning][2832][UsbEnumeratorLibusb.cpp:403] Failed to open USB device (Operation not supported or unimplemented on this platform), skipping, info.serial and infName may be empty
+[04/30 00:48:26.427167][info][2832][DeviceManager.cpp:25] Current found device(s): (0)
+[04/30 00:48:26.427227][info][2832][DeviceManager.cpp:339] Enable net device enumeration: true
+[04/30 00:48:28.527098][info][2832][DeviceManager.cpp:25] Current device(s) list: (0)
+[04/30 00:48:28.527694][warning][2832][ObException.hpp:48] No device found
+[04/30 00:50:18.096551][warning][39956][UsbEnumeratorLibusb.cpp:399] Failed to open USB device: error=Operation not supported or unimplemented on this platform. Try again
+[04/30 00:50:18.160096][warning][39956][UsbEnumeratorLibusb.cpp:403] Failed to open USB device (Operation not supported or unimplemented on this platform), skipping, info.serial and infName may be empty
+[04/30 00:50:18.160488][info][39956][DeviceManager.cpp:25] Current found device(s): (0)
+[04/30 00:50:18.160523][info][39956][DeviceManager.cpp:339] Enable net device enumeration: true
+[04/30 00:50:20.241982][info][39956][DeviceManager.cpp:25] Current device(s) list: (0)

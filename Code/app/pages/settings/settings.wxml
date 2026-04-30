@@ -1,0 +1,42 @@
+<view class="page-header">
+  <text class="page-title">设置</text>
+</view>
+
+<!-- 服务器配对 -->
+<view class="panel section-panel">
+  <text class="section-title">服务器配对</text>
+  <view class="divider"></view>
+
+  <view class="field">
+    <text class="field-label">服务器地址</text>
+    <input
+      class="field-input"
+      placeholder="http://192.168.x.x:8080/ComputerDesign"
+      placeholder-style="color:#4a5568"
+      value="{{serverUrl}}"
+      bindinput="onUrlInput"
+    />
+  </view>
+
+  <view wx:if="{{statusMsg}}" class="status-msg status-{{statusType}}">{{statusMsg}}</view>
+
+  <view class="btn-row">
+    <view class="btn-test" bindtap="testConnection">测试连接</view>
+    <view class="btn-save" bindtap="saveServer">保存</view>
+  </view>
+</view>
+
+<!-- 当前账号 -->
+<view class="panel section-panel">
+  <text class="section-title">当前账号</text>
+  <view class="divider"></view>
+  <view class="info-row">
+    <text class="info-label">用户名</text>
+    <text class="info-value">{{username || '未登录'}}</text>
+  </view>
+  <view class="info-row">
+    <text class="info-label">服务器</text>
+    <text class="info-value url-text">{{currentUrl}}</text>
+  </view>
+  <view class="btn-logout" bindtap="logout" wx:if="{{username}}">退出登录</view>
+</view>

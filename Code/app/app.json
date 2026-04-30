@@ -1,0 +1,38 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/alarm/alarm",
+    "pages/monitor/monitor",
+    "pages/settings/settings"
+  ],
+  "tabBar": {
+    "backgroundColor": "#090f1f",
+    "borderStyle": "black",
+    "selectedColor": "#2dd4bf",
+    "color": "#8faad2",
+    "list": [
+      {
+        "pagePath": "pages/alarm/alarm",
+        "text": "报警记录"
+      },
+      {
+        "pagePath": "pages/monitor/monitor",
+        "text": "远程监控"
+      },
+      {
+        "pagePath": "pages/settings/settings",
+        "text": "设置"
+      }
+    ]
+  },
+  "window": {
+    "navigationBarBackgroundColor": "#090f1f",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "智检红外",
+    "backgroundColor": "#090f1f",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

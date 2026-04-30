@@ -1,0 +1,36 @@
+<view class="page-header">
+  <text class="page-title">报警记录</text>
+  <text class="page-sub accent">共 {{alarms.length}} 条</text>
+</view>
+
+<view class="stats-row">
+  <view class="stat-card">
+    <text class="stat-num" style="color:#ffc56a">{{pendingCount}}</text>
+    <text class="stat-label">待核验</text>
+  </view>
+  <view class="stat-card">
+    <text class="stat-num" style="color:#6fffc0">{{confirmedCount}}</text>
+    <text class="stat-label">已确认</text>
+  </view>
+  <view class="stat-card">
+    <text class="stat-num" style="color:#b0b8cc">{{rejectedCount}}</text>
+    <text class="stat-label">误判</text>
+  </view>
+</view>
+
+<view wx:if="{{alarms.length === 0}}" class="empty">暂无报警记录</view>
+
+<view wx:for="{{alarms}}" wx:key="id" class="panel alarm-item">
+  <view class="alarm-row">
+    <text class="alarm-device">{{item.deviceName}}</text>
+    <text class="badge badge-{{item.statusClass}}">{{item.statusLabel}}</text>
+  </view>
+  <view class="divider"></view>
+  <view class="alarm-meta">
+    <text class="meta-text">置信度：{{item.confidencePct}}%</text>
+    <text class="meta-text">{{item.createdAt}}</text>
+  </view>
+  <view class="alarm-meta">
+    <text class="meta-text leak-region">区域：{{item.leakRegion}}</text>
+  </view>
+</view>

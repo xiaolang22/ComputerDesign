@@ -1,0 +1,86 @@
+/* monitor.wxss */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32rpx 24rpx 8rpx;
+}
+.page-title { font-size: 40rpx; font-weight: 700; color: #ecf3ff; }
+.status-dot-wrap { display: flex; align-items: center; gap: 10rpx; }
+.status-dot {
+  width: 16rpx; height: 16rpx;
+  border-radius: 50%;
+}
+.dot-on  { background: #2dd4bf; box-shadow: 0 0 8rpx rgba(45,212,191,0.7); }
+.dot-off { background: #4a5568; }
+.status-text { font-size: 24rpx; color: #8faad2; }
+
+.canvas-panel { padding: 16rpx; }
+.frame-img {
+  width: 100%;
+  height: 380rpx;
+  border-radius: 10rpx;
+  background: rgba(4, 8, 20, 0.8);
+  display: block;
+}
+.frame-placeholder {
+  width: 100%;
+  height: 380rpx;
+  border-radius: 10rpx;
+  background: rgba(4, 8, 20, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.placeholder-text { font-size: 26rpx; color: #4a5568; }
+.frame-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12rpx;
+}
+.meta-text { font-size: 22rpx; color: #8faad2; }
+
+.detections-panel {}
+.section-title { font-size: 28rpx; font-weight: 600; color: #ecf3ff; }
+.det-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 12rpx;
+}
+.det-label { width: 120rpx; font-size: 24rpx; color: #ecf3ff; }
+.det-bar-wrap {
+  flex: 1;
+  height: 12rpx;
+  background: rgba(94, 145, 255, 0.12);
+  border-radius: 6rpx;
+  overflow: hidden;
+}
+.det-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #1274ff, #2dd4bf);
+  border-radius: 6rpx;
+}
+.det-conf { width: 80rpx; text-align: right; font-size: 24rpx; color: #8faad2; }
+
+.btn-row { padding: 16rpx 24rpx 40rpx; }
+.btn-start {
+  background: linear-gradient(135deg, #1274ff, #0fc4e7);
+  border: 1rpx solid rgba(83, 205, 255, 0.5);
+  color: #eafaff;
+  border-radius: 11rpx;
+  padding: 24rpx;
+  text-align: center;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+.btn-stop {
+  background: rgba(244, 67, 54, 0.12);
+  border: 1rpx solid rgba(244, 67, 54, 0.35);
+  color: #ff6b6b;
+  border-radius: 11rpx;
+  padding: 24rpx;
+  text-align: center;
+  font-size: 30rpx;
+  font-weight: 600;
+}

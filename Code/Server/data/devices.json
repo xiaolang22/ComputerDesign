@@ -1,0 +1,1 @@
+[{"id":1,"name":"红外摄像头","status":"online","type":"IR_CAMERA","videoSource":"","consecutiveFrameThreshold":7,"confidenceThreshold":0.5,"alarmIntervalSeconds":5}]
