@@ -1,0 +1,37 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/alarm/alarm",
+    "pages/settings/settings"
+  ],
+  "tabBar": {
+    "backgroundColor": "#090f1f",
+    "borderStyle": "black",
+    "selectedColor": "#2dd4bf",
+    "color": "#8faad2",
+    "list": [
+      {
+        "pagePath": "pages/alarm/alarm",
+        "text": "报警记录",
+        "iconPath": "assets/icons/alarm.png",
+        "selectedIconPath": "assets/icons/alarm-active.png"
+      },
+      {
+        "pagePath": "pages/settings/settings",
+        "text": "用户中心",
+        "iconPath": "assets/icons/user.png",
+        "selectedIconPath": "assets/icons/user-active.png"
+      }
+    ]
+  },
+  "window": {
+    "navigationBarBackgroundColor": "#090f1f",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "智检红外",
+    "backgroundColor": "#090f1f",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

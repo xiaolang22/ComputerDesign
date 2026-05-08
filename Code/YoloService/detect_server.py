@@ -460,6 +460,28 @@ def health() -> JSONResponse:
     return JSONResponse({"success": True, "model": MODEL_PATH.name})
 
 
+@app.get("/detect/snapshot")
+def detect_snapshot(
+    videoName: str = Query(...),
+    uploadsDir: str = Query(...),
+    deviceName: str = Query("虚拟视频流"),
+    conf: float = Query(DEFAULT_CONFIDENCE),
+) -> JSONResponse:
+    video_path = resolve_video_path(videoName, uploadsDir)
+    capture = cv2.VideoCapture(str(video_path))
+    if not capture.isOpened():
+        raise HTTPException(status_code=500, detail="视频文件无法打开")
+    try:
+        success, frame = capture.read()
+        if not success:
+            raise HTTPException(status_code=500, detail="无法读取视频帧")
+        result = model.predict(frame, imgsz=DEFAULT_IMG_SIZE, conf=conf, verbose=False)[0]
+        payload = build_payload(result, frame, 1, video_path.name, deviceName)
+        return JSONResponse(payload)
+    finally:
+        capture.release()
+
+
 @app.get("/detect/stream")
 def detect_stream(
     videoName: str = Query(...),

@@ -23,7 +23,7 @@ public class AlarmService {
 
     public List<AlarmRecord> listAlarms() {
         List<AlarmRecord> alarms = alarmDao.findAll();
-        alarms.sort((a, b) -> Long.compare(a.getId(), b.getId()));
+        alarms.sort((a, b) -> Long.compare(b.getId(), a.getId()));
         return alarms;
     }
 

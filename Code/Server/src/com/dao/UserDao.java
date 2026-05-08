@@ -29,6 +29,12 @@ public class UserDao {
         return JsonFileUtil.readList(filePath, LIST_TYPE);
     }
 
+    public synchronized User findById(Long id) {
+        return findAll().stream()
+                .filter(u -> u.getId().equals(id))
+                .findFirst().orElse(null);
+    }
+
     public synchronized User findByUsername(String username) {
         return findAll().stream()
                 .filter(u -> u.getUsername().equals(username))
@@ -43,5 +49,17 @@ public class UserDao {
         users.add(user);
         JsonFileUtil.writeList(filePath, users);
         return user;
+    }
+
+    public synchronized User update(User user) {
+        List<User> users = findAll();
+        for (int i = 0; i < users.size(); i++) {
+            if (users.get(i).getId().equals(user.getId())) {
+                users.set(i, user);
+                JsonFileUtil.writeList(filePath, users);
+                return user;
+            }
+        }
+        throw new IllegalArgumentException("用户不存在");
     }
 }

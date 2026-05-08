@@ -13,19 +13,24 @@ const statusClass = {
 const detectorState = {
   config: null,
   devices: [],
+  alarms: [],
+  profile: null,
   eventSource: null,
   active: false,
   image: new Image(),
   selectedDeviceId: null,
   editingDeviceId: null,
   alarmPollingTimer: null,
-  previewFrameSrc: null
+  previewFrameSrc: null,
+  currentView: "monitor"
 };
 
 function setDashboardMessage(message, isError = false) {
   const hint = document.getElementById("dashboardMessage");
-  hint.textContent = message || "";
+  const shouldShow = detectorState.currentView === "monitor" && !!message;
+  hint.textContent = shouldShow ? message : "";
   hint.className = `hint${isError ? " hint--error" : ""}`;
+  hint.classList.toggle("hidden", !shouldShow);
 }
 
 async function fetchJson(url, options) {
@@ -35,6 +40,17 @@ async function fetchJson(url, options) {
     throw new Error(result.message || "请求失败");
   }
   return result.data;
+}
+
+function switchView(view) {
+  detectorState.currentView = view;
+  document.querySelectorAll(".dash-view").forEach((section) => {
+    section.classList.toggle("hidden", section.id !== `${view}View`);
+  });
+  document.querySelectorAll(".nav-tab").forEach((button) => {
+    button.classList.toggle("nav-tab--active", button.dataset.view === view);
+  });
+  setDashboardMessage(document.getElementById("dashboardMessage").textContent, document.getElementById("dashboardMessage").classList.contains("hint--error"));
 }
 
 function renderDevices(devices) {
@@ -60,7 +76,6 @@ function renderDevices(devices) {
 }
 
 function renderVideo(payload) {
-  document.getElementById("streamUrl").textContent = payload.streamUrl || "-";
   const firstDet = payload.detections && payload.detections[0];
   document.getElementById("detectionText").textContent = firstDet
     ? `${firstDet.label} (${(firstDet.confidence * 100).toFixed(1)}%)`
@@ -69,7 +84,7 @@ function renderVideo(payload) {
 
 function buildAlarmFrameCards(frames) {
   if (!Array.isArray(frames) || !frames.length) {
-    return "";
+    return '<p class="muted">暂无异常帧可视化</p>';
   }
   return `
     <div class="alarm-frame-strip">
@@ -90,7 +105,7 @@ function buildAlarmFrameCards(frames) {
                 data-src="${imageSrc}"
                 data-meta="报警 #${index + 1} / 帧号 ${frame.frameNo || '-'}"
               >
-                <img class="alarm-frame-image" src="${imageSrc}" alt="异常帧 ${frame.frameNo || index + 1}">
+                ${imageSrc ? `<img class="alarm-frame-image" src="${imageSrc}" alt="异常帧 ${frame.frameNo || index + 1}">` : '<div class="alarm-frame-image alarm-frame-image--empty">暂无图像</div>'}
               </button>
               <div class="alarm-frame-meta">
                 <span>帧号：${frame.frameNo || '-'}</span>
@@ -105,68 +120,102 @@ function buildAlarmFrameCards(frames) {
   `;
 }
 
-function renderAlarms(alarms) {
+function buildDetectionSummary(item) {
+  const confidenceText = item.confidence == null ? "--" : `${(item.confidence * 100).toFixed(1)}%`;
+  return `
+    <div class="alarm-info-block">
+      <div class="alarm-info-title">气体检测结果</div>
+      <div class="alarm-info-body">
+        <p>检测区域：${item.leakRegion || "--"}</p>
+        <p>置信度：${confidenceText}</p>
+        <p>帧号：${item.frameNo || "--"}</p>
+      </div>
+    </div>
+  `;
+}
+
+function buildEmissionSummary(item) {
+  const emissionValue = item.estimatedEmissionKgPerHour == null
+    ? "--"
+    : Number(item.estimatedEmissionKgPerHour).toFixed(2);
+  const uncertaintyValue = item.emissionUncertaintyKgPerHour == null
+    ? ""
+    : ` ± ${Number(item.emissionUncertaintyKgPerHour).toFixed(2)}`;
+  return `
+    <div class="alarm-info-block alarm-info-block--emission">
+      <div class="alarm-info-title">排放速率估计</div>
+      <div class="alarm-info-body">
+        <p>估计值：${emissionValue === "--" ? "--" : `${emissionValue}${uncertaintyValue} kg/h`}</p>
+      </div>
+    </div>
+  `;
+}
+
+function buildAlarmCard(item) {
+  const done = item.status !== "PENDING";
+  return `
+    <article class="alert-item ${done ? "alert-item--done" : ""}">
+      <div class="alert-card-head">
+        <div class="alert-card-title-row">
+          <span class="warn-icon">⚠</span>
+          <span class="alert-card-title">${item.deviceName}设备发现气体泄漏</span>
+        </div>
+        <span class="${statusClass[item.status] || "badge"}">${statusLabel[item.status] || item.status}</span>
+      </div>
+      <p class="muted alert-time">时间：${item.alarmTime || "-"}</p>
+      <div class="alarm-info-grid">
+        ${buildDetectionSummary(item)}
+        ${buildEmissionSummary(item)}
+        <div class="alarm-info-block alarm-info-block--frames">
+          <div class="alarm-info-title">异常帧可视化</div>
+          <div class="alarm-info-body alarm-info-body--frames">
+            ${buildAlarmFrameCards(item.frames)}
+          </div>
+        </div>
+      </div>
+      ${done ? "" : `
+        <div class="row">
+          <button class="btn-login btn-sm" data-action="confirm" data-id="${item.id}">✓ 确认有效</button>
+          <button class="btn-ghost btn-sm" data-action="reject" data-id="${item.id}">✗ 标记误判</button>
+        </div>
+      `}
+    </article>
+  `;
+}
+
+function renderAlarmStats(alarms, pendingId, confirmedId, rejectedId) {
   const pending = alarms.filter((item) => item.status === "PENDING").length;
   const confirmed = alarms.filter((item) => item.status === "CONFIRMED").length;
   const rejected = alarms.filter((item) => item.status === "REJECTED").length;
+  document.getElementById(pendingId).textContent = pending;
+  document.getElementById(confirmedId).textContent = confirmed;
+  document.getElementById(rejectedId).textContent = rejected;
+  document.getElementById("alarmNavDot").classList.toggle("hidden", pending === 0);
+}
 
-  document.getElementById("pendingCount").textContent = pending;
-  document.getElementById("confirmedCount").textContent = confirmed;
-  document.getElementById("rejectedCount").textContent = rejected;
-
-  const list = document.getElementById("alarmList");
+function renderAlarmList(targetId, alarms) {
+  const list = document.getElementById(targetId);
   if (!alarms.length) {
     list.innerHTML = '<p class="muted" style="margin-top: 12px">暂无报警记录</p>';
     return;
   }
+  list.innerHTML = alarms.map(buildAlarmCard).join("");
+}
 
-  list.innerHTML = alarms.map((item) => {
-    const done = item.status !== "PENDING";
-    const emissionText = item.estimatedEmissionKgPerHour == null
-      ? "--"
-      : `${Number(item.estimatedEmissionKgPerHour).toFixed(2)} kg/h`;
-    const emissionUncertaintyText = item.emissionUncertaintyKgPerHour == null
-      ? ""
-      : ` ± ${Number(item.emissionUncertaintyKgPerHour).toFixed(2)} kg/h`;
-    return `
-      <article class="alert-item ${done ? "alert-item--done" : ""}">
-        <div class="alert-item-top">
-          <span class="warn-icon">⚠</span>
-          <span class="alert-id">#${item.id}</span>
-          <span class="${statusClass[item.status] || "badge"}">${statusLabel[item.status] || item.status}</span>
-        </div>
-        <div class="alert-meta">
-          <span>设备：${item.deviceName}</span>
-          <span>置信度：${(item.confidence * 100).toFixed(1)}%</span>
-          <span>帧号：${item.frameNo}</span>
-        </div>
-        <p class="muted alert-time">时间：${item.alarmTime} &nbsp;|&nbsp; 区域：${item.leakRegion}</p>
-        <div class="quant-result">
-          <span class="quant-result__label">排放速率估计</span>
-          <strong class="quant-result__value">${emissionText}${emissionUncertaintyText}</strong>
-        </div>
-        ${item.frames && item.frames.length ? `
-          <section class="alarm-frame-panel">
-            <div class="alarm-frame-panel-head">
-              <h3 class="alarm-frame-panel-title">异常帧可视化</h3>
-              <p class="muted">共 ${item.frames.length} 帧，可横向滑动查看更多，点击图片查看大图。</p>
-            </div>
-            ${buildAlarmFrameCards(item.frames)}
-          </section>
-        ` : ""}
-        ${done ? `
-          <div class="review-result ${item.status === "CONFIRMED" ? "review-result--ok" : "review-result--bad"}">
-            ${item.status === "CONFIRMED" ? "✓ 已确认为有效报警" : "✗ 已标记为误判"}
-          </div>
-        ` : `
-          <div class="row">
-            <button class="btn-login btn-sm" data-action="confirm" data-id="${item.id}">✓ 确认有效</button>
-            <button class="btn-ghost btn-sm" data-action="reject" data-id="${item.id}">✗ 标记误判</button>
-          </div>
-        `}
-      </article>
-    `;
-  }).join("");
+function renderAlarms(alarms) {
+  detectorState.alarms = alarms;
+  renderAlarmStats(alarms, "pendingCount", "confirmedCount", "rejectedCount");
+  renderAlarmStats(alarms, "pendingCountFull", "confirmedCountFull", "rejectedCountFull");
+  renderAlarmList("alarmSummaryList", alarms.slice(0, 3));
+  renderAlarmList("alarmList", alarms);
+}
+
+function renderProfile(profile) {
+  detectorState.profile = profile;
+  document.getElementById("profileUsername").textContent = profile.username || "-";
+  document.getElementById("profilePassword").textContent = profile.password || "-";
+  document.getElementById("profileUsernameInput").value = profile.username || "";
+  document.getElementById("profilePasswordInput").value = profile.password || "";
 }
 
 function getCanvasContext() {
@@ -271,7 +320,6 @@ async function selectDevice(deviceId) {
   detectorState.selectedDeviceId = deviceId;
   detectorState.config = config;
   renderDevices(detectorState.devices.map((device) => device.id === deviceId ? { ...device } : device));
-  document.getElementById("streamUrl").textContent = config.streamUrl || "-";
   document.getElementById("currentVideoName").textContent = config.selectedDeviceName || "-";
   startDetectionMode();
 }
@@ -382,11 +430,15 @@ async function loadDevices() {
 async function loadDetectionConfig() {
   const config = await fetchJson("../api/video/detection");
   detectorState.config = config;
-  document.getElementById("streamUrl").textContent = config.streamUrl || "-";
   document.getElementById("currentVideoName").textContent = config.selectedDeviceName || "-";
   document.getElementById("videoEmptyState").textContent = config.streamUrl
     ? "请选择设备开始分析视频流"
     : "当前没有可用视频流设备";
+}
+
+async function loadProfile() {
+  const profile = await fetchJson("../api/user/profile");
+  renderProfile(profile);
 }
 
 async function refreshData() {
@@ -403,13 +455,16 @@ async function refreshData() {
 
 async function reviewAlarm(alarmId, correct) {
   try {
+    if (!detectorState.profile || !detectorState.profile.userId) {
+      throw new Error("当前用户信息未加载");
+    }
     await fetchJson(`../api/alarms/review?alarmId=${alarmId}`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        userId: 1,
+        userId: detectorState.profile.userId,
         correct,
         comment: correct ? "确认有效报警" : "人工判定误报"
       })
@@ -421,11 +476,38 @@ async function reviewAlarm(alarmId, correct) {
   }
 }
 
+async function saveProfile(event) {
+  event.preventDefault();
+  try {
+    const profile = await fetchJson("../api/user/profile", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        username: document.getElementById("profileUsernameInput").value,
+        password: document.getElementById("profilePasswordInput").value
+      })
+    });
+    renderProfile(profile);
+    setDashboardMessage("用户资料已更新");
+  } catch (error) {
+    setDashboardMessage(error.message || "用户资料更新失败", true);
+  }
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   clearCanvasPlaceholder();
   document.getElementById("logoutButton").addEventListener("click", () => {
     stopDetectionMode(false);
     window.location.href = "../logout";
+  });
+  document.getElementById("navTabs").addEventListener("click", (event) => {
+    const target = event.target.closest("[data-view]");
+    if (!(target instanceof HTMLElement)) {
+      return;
+    }
+    switchView(target.dataset.view);
   });
   document.getElementById("deviceList").addEventListener("click", async (event) => {
     const target = event.target;
@@ -440,39 +522,35 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
     if (action === "config-device") {
       openDeviceConfig(deviceId);
-      return;
-    }
-    const alarmId = target.dataset.id;
-    if (action === "confirm" && alarmId) {
-      await reviewAlarm(Number(alarmId), true);
-    }
-    if (action === "reject" && alarmId) {
-      await reviewAlarm(Number(alarmId), false);
     }
   });
-  document.getElementById("alarmList").addEventListener("click", async (event) => {
-    const target = event.target;
-    if (!(target instanceof HTMLElement)) {
-      return;
-    }
-    const previewTarget = target.closest("[data-action='preview-alarm-frame']");
-    if (previewTarget instanceof HTMLElement) {
-      openAlarmFramePreview(previewTarget.dataset.src, previewTarget.dataset.meta);
-      return;
-    }
-    const action = target.dataset.action;
-    const alarmId = target.dataset.id;
-    if (!action || !alarmId) {
-      return;
-    }
-    await reviewAlarm(Number(alarmId), action === "confirm");
+  ["alarmList", "alarmSummaryList"].forEach((id) => {
+    document.getElementById(id).addEventListener("click", async (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) {
+        return;
+      }
+      const previewTarget = target.closest("[data-action='preview-alarm-frame']");
+      if (previewTarget instanceof HTMLElement) {
+        openAlarmFramePreview(previewTarget.dataset.src, previewTarget.dataset.meta);
+        return;
+      }
+      const action = target.dataset.action;
+      const alarmId = target.dataset.id;
+      if (!action || !alarmId) {
+        return;
+      }
+      await reviewAlarm(Number(alarmId), action === "confirm");
+    });
   });
   document.getElementById("closeDeviceConfigButton").addEventListener("click", closeDeviceConfig);
   document.getElementById("closeAlarmFramePreviewButton").addEventListener("click", closeAlarmFramePreview);
   document.getElementById("deviceConfigForm").addEventListener("submit", saveDeviceConfig);
+  document.getElementById("profileForm").addEventListener("submit", saveProfile);
 
   try {
-    await Promise.all([refreshData(), loadDetectionConfig(), loadDevices()]);
+    await Promise.all([refreshData(), loadDetectionConfig(), loadDevices(), loadProfile()]);
+    switchView("monitor");
     setDashboardMessage("系统运行中");
   } catch (error) {
     setDashboardMessage(error.message || "数据加载失败，请检查服务状态", true);

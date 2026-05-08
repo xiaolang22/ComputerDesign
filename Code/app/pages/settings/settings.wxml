@@ -1,0 +1,59 @@
+<view class="page-header">
+  <text class="page-title">用户中心</text>
+</view>
+
+<view class="panel">
+  <text class="section-title">账号信息</text>
+  <view class="divider"></view>
+  <view class="field">
+    <text class="field-label">用户名</text>
+    <input class="field-input" data-field="username" value="{{username}}" bindinput="onProfileInput" />
+  </view>
+  <view class="field">
+    <text class="field-label">密码</text>
+    <input class="field-input" data-field="password" value="{{password}}" bindinput="onProfileInput" />
+  </view>
+  <view wx:if="{{profileMsg}}" class="status-msg status-{{profileMsgType}}">{{profileMsg}}</view>
+  <view class="btn-save single-btn" bindtap="updateProfile">修改账号信息</view>
+  <view class="btn-row account-row" wx:if="{{username}}">
+    <view class="btn-switch" bindtap="switchAccount">切换账号</view>
+    <view class="btn-logout" bindtap="logout">退出登录</view>
+  </view>
+</view>
+
+<view class="panel" wx:if="{{devices.length}}">
+  <text class="section-title">当前设备</text>
+  <view class="divider"></view>
+  <view class="picker-box">{{devices[selectedDeviceIndex].name}}</view>
+
+  <view class="device-meta">
+    <view class="info-row">
+      <text class="info-label">状态</text>
+      <text class="info-value">{{devices[selectedDeviceIndex].status}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">类型</text>
+      <text class="info-value">{{devices[selectedDeviceIndex].type}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">视频源</text>
+      <text class="info-value url-text">{{devices[selectedDeviceIndex].videoSource || '--'}}</text>
+    </view>
+  </view>
+</view>
+
+<view class="panel" wx:if="{{devices.length}}">
+  <text class="section-title">设备参数配置</text>
+  <view class="divider"></view>
+  <view class="field"><text class="field-label">连续帧阈值</text><input class="field-input" data-field="consecutiveFrameThreshold" value="{{configForm.consecutiveFrameThreshold}}" bindinput="onConfigInput" /></view>
+  <view class="field"><text class="field-label">置信度阈值</text><input class="field-input" data-field="confidenceThreshold" value="{{configForm.confidenceThreshold}}" bindinput="onConfigInput" /></view>
+  <view class="field"><text class="field-label">报警间隔（秒）</text><input class="field-input" data-field="alarmIntervalSeconds" value="{{configForm.alarmIntervalSeconds}}" bindinput="onConfigInput" /></view>
+  <view class="field"><text class="field-label">像素尺寸（米/像素）</text><input class="field-input" data-field="pixelSizeMeters" value="{{configForm.pixelSizeMeters}}" bindinput="onConfigInput" /></view>
+  <view class="field"><text class="field-label">风速（米/秒）</text><input class="field-input" data-field="windSpeedMetersPerSecond" value="{{configForm.windSpeedMetersPerSecond}}" bindinput="onConfigInput" /></view>
+  <view class="field"><text class="field-label">风速标准差</text><input class="field-input" data-field="windSpeedStdMetersPerSecond" value="{{configForm.windSpeedStdMetersPerSecond}}" bindinput="onConfigInput" /></view>
+  <view class="field"><text class="field-label">长度不确定度</text><input class="field-input" data-field="fetchUncertaintyFraction" value="{{configForm.fetchUncertaintyFraction}}" bindinput="onConfigInput" /></view>
+  <view class="field"><text class="field-label">浓度比例系数</text><input class="field-input" data-field="ppmmScale" value="{{configForm.ppmmScale}}" bindinput="onConfigInput" /></view>
+  <view class="field"><text class="field-label">浓度偏移量</text><input class="field-input" data-field="ppmmOffset" value="{{configForm.ppmmOffset}}" bindinput="onConfigInput" /></view>
+  <view class="field"><text class="field-label">定量最低置信度</text><input class="field-input" data-field="quantMinConfidence" value="{{configForm.quantMinConfidence}}" bindinput="onConfigInput" /></view>
+  <view class="btn-save single-btn" bindtap="saveDeviceConfig">保存设备参数</view>
+</view>

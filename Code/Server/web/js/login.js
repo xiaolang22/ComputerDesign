@@ -29,7 +29,7 @@ function setMode(mode) {
   confirmRow.classList.toggle("hidden", !isRegister);
   submitButton.textContent = isRegister ? "立即注册" : "登录";
   submitButton.className = isRegister ? "btn-register" : "btn-login";
-  subtitle.textContent = isRegister ? "注册后即可使用全部功能" : "计算机设计大赛 · 迭代一 Web 端";
+  subtitle.textContent = isRegister ? "注册后即可使用全部功能" : "";
   switchTipText.textContent = isRegister ? "已有账号？" : "还没有账号？";
   switchLink.textContent = isRegister ? "去登录" : "立即注册";
   setMessage("");
