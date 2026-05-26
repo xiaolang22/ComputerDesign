@@ -13,6 +13,13 @@ public class DeviceService {
     private static final int DEFAULT_CONSECUTIVE_FRAME_THRESHOLD = 7;
     private static final double DEFAULT_CONFIDENCE_THRESHOLD = 0.5;
     private static final int DEFAULT_ALARM_INTERVAL_SECONDS = 5;
+    private static final double DEFAULT_PIXEL_SIZE_METERS = 1.0;
+    private static final double DEFAULT_WIND_SPEED_METERS_PER_SECOND = 3.0;
+    private static final double DEFAULT_WIND_SPEED_STD_METERS_PER_SECOND = 0.5;
+    private static final double DEFAULT_FETCH_UNCERTAINTY_FRACTION = 0.10;
+    private static final double DEFAULT_PPMM_SCALE = 1.0;
+    private static final double DEFAULT_PPMM_OFFSET = 0.0;
+    private static final double DEFAULT_QUANT_MIN_CONFIDENCE = 0.25;
     private static final String VIRTUAL_DEVICE_NAME = "虚拟视频流";
     private static final String VIRTUAL_DEVICE_TYPE = "VIRTUAL_STREAM";
     private static final List<String> SUPPORTED_EXTENSIONS = List.of(".mp4", ".avi", ".mov", ".mkv", ".webm");
@@ -40,7 +47,10 @@ public class DeviceService {
     }
 
     public synchronized Device updateDeviceConfig(Long deviceId, Integer consecutiveFrameThreshold,
-                                                  Double confidenceThreshold, Integer alarmIntervalSeconds) {
+                                                  Double confidenceThreshold, Integer alarmIntervalSeconds,
+                                                  Double pixelSizeMeters, Double windSpeedMetersPerSecond,
+                                                  Double windSpeedStdMetersPerSecond, Double fetchUncertaintyFraction,
+                                                  Double ppmmScale, Double ppmmOffset, Double quantMinConfidence) {
         Device device = getDevice(deviceId);
         if (consecutiveFrameThreshold == null || consecutiveFrameThreshold < 1) {
             throw new IllegalArgumentException("连续帧阈值必须大于等于 1");
@@ -51,9 +61,37 @@ public class DeviceService {
         if (alarmIntervalSeconds == null || alarmIntervalSeconds < 0) {
             throw new IllegalArgumentException("报警间隔时间不能小于 0");
         }
+        if (pixelSizeMeters == null || pixelSizeMeters <= 0) {
+            throw new IllegalArgumentException("像素尺寸必须大于 0");
+        }
+        if (windSpeedMetersPerSecond == null || windSpeedMetersPerSecond <= 0) {
+            throw new IllegalArgumentException("风速必须大于 0");
+        }
+        if (windSpeedStdMetersPerSecond == null || windSpeedStdMetersPerSecond < 0) {
+            throw new IllegalArgumentException("风速标准差不能小于 0");
+        }
+        if (fetchUncertaintyFraction == null || fetchUncertaintyFraction < 0) {
+            throw new IllegalArgumentException("长度不确定度不能小于 0");
+        }
+        if (ppmmScale == null || ppmmScale < 0) {
+            throw new IllegalArgumentException("浓度比例系数不能小于 0");
+        }
+        if (ppmmOffset == null) {
+            throw new IllegalArgumentException("浓度偏移量不能为空");
+        }
+        if (quantMinConfidence == null || quantMinConfidence <= 0 || quantMinConfidence > 1) {
+            throw new IllegalArgumentException("定量最低置信度必须在 0 到 1 之间");
+        }
         device.setConsecutiveFrameThreshold(consecutiveFrameThreshold);
         device.setConfidenceThreshold(confidenceThreshold);
         device.setAlarmIntervalSeconds(alarmIntervalSeconds);
+        device.setPixelSizeMeters(pixelSizeMeters);
+        device.setWindSpeedMetersPerSecond(windSpeedMetersPerSecond);
+        device.setWindSpeedStdMetersPerSecond(windSpeedStdMetersPerSecond);
+        device.setFetchUncertaintyFraction(fetchUncertaintyFraction);
+        device.setPpmmScale(ppmmScale);
+        device.setPpmmOffset(ppmmOffset);
+        device.setQuantMinConfidence(quantMinConfidence);
         deviceDao.update(device);
         return device;
     }
@@ -80,7 +118,14 @@ public class DeviceService {
                 firstVideo == null ? "" : firstVideo,
                 DEFAULT_CONSECUTIVE_FRAME_THRESHOLD,
                 DEFAULT_CONFIDENCE_THRESHOLD,
-                DEFAULT_ALARM_INTERVAL_SECONDS
+                DEFAULT_ALARM_INTERVAL_SECONDS,
+                DEFAULT_PIXEL_SIZE_METERS,
+                DEFAULT_WIND_SPEED_METERS_PER_SECOND,
+                DEFAULT_WIND_SPEED_STD_METERS_PER_SECOND,
+                DEFAULT_FETCH_UNCERTAINTY_FRACTION,
+                DEFAULT_PPMM_SCALE,
+                DEFAULT_PPMM_OFFSET,
+                DEFAULT_QUANT_MIN_CONFIDENCE
         );
         deviceDao.save(virtualDevice);
     }
@@ -100,6 +145,27 @@ public class DeviceService {
         }
         if (device.getAlarmIntervalSeconds() < 0) {
             device.setAlarmIntervalSeconds(DEFAULT_ALARM_INTERVAL_SECONDS);
+        }
+        if (device.getPixelSizeMeters() <= 0) {
+            device.setPixelSizeMeters(DEFAULT_PIXEL_SIZE_METERS);
+        }
+        if (device.getWindSpeedMetersPerSecond() <= 0) {
+            device.setWindSpeedMetersPerSecond(DEFAULT_WIND_SPEED_METERS_PER_SECOND);
+        }
+        if (device.getWindSpeedStdMetersPerSecond() < 0) {
+            device.setWindSpeedStdMetersPerSecond(DEFAULT_WIND_SPEED_STD_METERS_PER_SECOND);
+        }
+        if (device.getFetchUncertaintyFraction() < 0) {
+            device.setFetchUncertaintyFraction(DEFAULT_FETCH_UNCERTAINTY_FRACTION);
+        }
+        if (device.getPpmmScale() < 0) {
+            device.setPpmmScale(DEFAULT_PPMM_SCALE);
+        }
+        if (Double.isNaN(device.getPpmmOffset()) || Double.isInfinite(device.getPpmmOffset())) {
+            device.setPpmmOffset(DEFAULT_PPMM_OFFSET);
+        }
+        if (device.getQuantMinConfidence() <= 0 || device.getQuantMinConfidence() > 1) {
+            device.setQuantMinConfidence(DEFAULT_QUANT_MIN_CONFIDENCE);
         }
     }
 

@@ -37,7 +37,14 @@ public class DeviceServlet extends HttpServlet {
                             req.getDeviceId(),
                             req.getConsecutiveFrameThreshold(),
                             req.getConfidenceThreshold(),
-                            req.getAlarmIntervalSeconds()
+                            req.getAlarmIntervalSeconds(),
+                            req.getPixelSizeMeters(),
+                            req.getWindSpeedMetersPerSecond(),
+                            req.getWindSpeedStdMetersPerSecond(),
+                            req.getFetchUncertaintyFraction(),
+                            req.getPpmmScale(),
+                            req.getPpmmOffset(),
+                            req.getQuantMinConfidence()
                     )
             );
         } catch (IllegalArgumentException e) {

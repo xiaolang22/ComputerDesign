@@ -1,0 +1,63 @@
+<view class="page-header">
+  <text class="page-title">报警记录</text>
+  <text class="page-sub">实时接收检测报警</text>
+</view>
+
+<view wx:if="{{loading}}" class="empty">加载中…</view>
+<view wx:elif="{{alarms.length === 0}}" class="empty">暂无报警记录</view>
+
+<view wx:else>
+  <view wx:for="{{alarms}}" wx:key="id" class="panel alarm-card">
+    <view class="alarm-head">
+      <view class="alarm-title-row">
+        <text class="warn-icon">⚠</text>
+        <text class="alarm-title">{{item.deviceName || '未知设备'}}设备发现气体泄漏</text>
+      </view>
+      <view class="badge badge-{{item.statusClass}}">{{item.statusText}}</view>
+    </view>
+
+    <view class="alarm-time">时间：{{item.alarmTime || '--'}}</view>
+
+    <view class="alarm-grid">
+      <view class="alarm-block">
+        <view class="alarm-block-title">气体检测结果</view>
+        <view class="alarm-block-body">
+          <text>检测区域：{{item.leakRegion || '--'}}</text>
+          <text>置信度：{{item.confidenceText}}</text>
+          <text>帧号：{{item.frameNo || '--'}}</text>
+        </view>
+      </view>
+
+      <view class="alarm-block">
+        <view class="alarm-block-title">排放速率估计</view>
+        <view class="alarm-block-body">
+          <text>{{item.emissionText}}</text>
+        </view>
+      </view>
+
+      <view class="alarm-block">
+        <view class="alarm-block-title">异常帧可视化</view>
+        <scroll-view wx:if="{{item.frames && item.frames.length}}" class="frame-strip" scroll-x="true" enable-flex="true">
+          <view class="frame-track">
+            <view wx:for="{{item.frames}}" wx:key="frameNo" class="frame-card">
+              <image class="frame-image" src="{{item.frameImageSrc}}" mode="aspectFill"
+                     data-src="{{item.frameImageSrc}}" bindtap="previewFrame" />
+              <view class="frame-meta">
+                <text>帧号：{{item.frameNo || '--'}}</text>
+                <text>置信度：{{item.confidenceText}}</text>
+              </view>
+            </view>
+          </view>
+        </scroll-view>
+        <view wx:else class="alarm-block-body">
+          <text>暂无异常帧可视化</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{item.status === 'PENDING'}}" class="review-row">
+      <button class="btn-confirm" data-id="{{item.id}}" bindtap="onConfirm">✓ 确认有效</button>
+      <button class="btn-reject" data-id="{{item.id}}" bindtap="onReject">✗ 标记误判</button>
+    </view>
+  </view>
+</view>

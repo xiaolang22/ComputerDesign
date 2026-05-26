@@ -23,7 +23,7 @@ public class AlarmService {
 
     public List<AlarmRecord> listAlarms() {
         List<AlarmRecord> alarms = alarmDao.findAll();
-        alarms.sort((a, b) -> Long.compare(a.getId(), b.getId()));
+        alarms.sort((a, b) -> Long.compare(b.getId(), a.getId()));
         return alarms;
     }
 
@@ -33,13 +33,17 @@ public class AlarmService {
                 null, now, userId, "USB-CAM-01",
                 10000L + System.currentTimeMillis() % 10000,
                 "clips/mock.mp4", "x:120,y:95,w:70,h:55",
-                0.87, "PENDING"
+                0.87, "PENDING", null, null, null, null
         );
         return alarmDao.save(alarm);
     }
 
     public AlarmRecord createDetectedAlarm(Long userId, String deviceName, Long frameNo,
-                                           String clipPath, String leakRegion, double confidence) {
+                                           String clipPath, String leakRegion, double confidence,
+                                           Double estimatedEmissionKgPerHour,
+                                           Double emissionUncertaintyKgPerHour,
+                                           String quantDetail,
+                                           List<AlarmRecord.AlarmFrameRecord> frames) {
         if (frameNo == null) {
             throw new IllegalArgumentException("帧号不能为空");
         }
@@ -62,7 +66,11 @@ public class AlarmService {
                 clipPath,
                 leakRegion,
                 confidence,
-                "PENDING"
+                "PENDING",
+                estimatedEmissionKgPerHour,
+                emissionUncertaintyKgPerHour,
+                quantDetail,
+                frames
         );
         return alarmDao.save(alarm);
     }

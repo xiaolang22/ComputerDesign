@@ -44,8 +44,16 @@ public class VideoDetectionService {
     }
 
     private Device resolveSelectedDevice() {
+        Device fallbackVirtual = null;
+        Device fallbackWithVideo = null;
         for (Device device : deviceService.listDevices()) {
+            if (device.getVideoSource() != null && !device.getVideoSource().isBlank() && fallbackWithVideo == null) {
+                fallbackWithVideo = device;
+            }
             if ("VIRTUAL_STREAM".equals(device.getType())) {
+                if (fallbackVirtual == null) {
+                    fallbackVirtual = device;
+                }
                 if (selectedDeviceId == null) {
                     selectedDeviceId = device.getId();
                 }
@@ -55,7 +63,18 @@ public class VideoDetectionService {
             }
         }
         if (selectedDeviceId != null) {
-            return deviceService.getDevice(selectedDeviceId);
+            Device selected = deviceService.getDevice(selectedDeviceId);
+            if (selected.getVideoSource() != null && !selected.getVideoSource().isBlank()) {
+                return selected;
+            }
+        }
+        if (fallbackVirtual != null) {
+            selectedDeviceId = fallbackVirtual.getId();
+            return fallbackVirtual;
+        }
+        if (fallbackWithVideo != null) {
+            selectedDeviceId = fallbackWithVideo.getId();
+            return fallbackWithVideo;
         }
         return null;
     }
@@ -88,6 +107,13 @@ public class VideoDetectionService {
                 + "&deviceName=" + URLEncoder.encode(device.getName(), StandardCharsets.UTF_8)
                 + "&consecutiveFrames=" + device.getConsecutiveFrameThreshold()
                 + "&confidenceThreshold=" + device.getConfidenceThreshold()
-                + "&alarmIntervalSeconds=" + device.getAlarmIntervalSeconds();
+                + "&alarmIntervalSeconds=" + device.getAlarmIntervalSeconds()
+                + "&pixelSizeMeters=" + device.getPixelSizeMeters()
+                + "&windSpeedMetersPerSecond=" + device.getWindSpeedMetersPerSecond()
+                + "&windSpeedStdMetersPerSecond=" + device.getWindSpeedStdMetersPerSecond()
+                + "&fetchUncertaintyFraction=" + device.getFetchUncertaintyFraction()
+                + "&ppmmScale=" + device.getPpmmScale()
+                + "&ppmmOffset=" + device.getPpmmOffset()
+                + "&quantMinConfidence=" + device.getQuantMinConfidence();
     }
 }

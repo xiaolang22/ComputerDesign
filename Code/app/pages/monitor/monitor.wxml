@@ -1,0 +1,31 @@
+<view class="page-header">
+  <text class="page-title">远程监控</text>
+  <text class="page-sub">实时查看检测画面</text>
+</view>
+
+<view class="panel">
+  <view class="video-box">
+    <web-view wx:if="{{streaming && streamUrl && !useSnapshotMode}}" src="{{streamUrl}}"></web-view>
+    <image wx:elif="{{frameData}}" class="video-frame" src="{{frameData}}" mode="aspectFit" />
+    <view wx:else class="video-placeholder">
+      <text class="placeholder-icon">📷</text>
+      <text class="placeholder-text">{{streaming ? '等待画面…' : '点击开始监控'}}</text>
+    </view>
+  </view>
+
+  <view class="meta-row" wx:if="{{deviceName !== '--'}}">
+    <text class="meta-item">设备：{{deviceName}}</text>
+    <text class="meta-item">{{timestamp}}</text>
+  </view>
+
+  <view wx:if="{{detections.length > 0}}" class="det-list">
+    <view wx:for="{{detections}}" wx:key="label" class="det-item">
+      <text class="det-label">{{item.label}}</text>
+      <text class="det-pct accent">{{item.pct}}%</text>
+    </view>
+  </view>
+
+  <view class="btn-stream {{streaming ? 'btn-stop' : 'btn-start'}}" bindtap="toggleStream">
+    {{streaming ? '停止监控' : '开始监控'}}
+  </view>
+</view>

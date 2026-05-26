@@ -1,0 +1,84 @@
+.page-header { padding: 32rpx 24rpx 8rpx; }
+.page-title { font-size: 40rpx; font-weight: 700; color: #ecf3ff; }
+.section-title { font-size: 28rpx; font-weight: 600; color: #ecf3ff; }
+
+.field { margin-top: 24rpx; }
+.field-label { font-size: 24rpx; color: #8faad2; margin-bottom: 8rpx; display: block; }
+.field-input {
+  width: calc(100% - 2rpx);
+  background: rgba(4, 8, 20, 0.7);
+  border: 1rpx solid rgba(94, 145, 255, 0.3);
+  border-radius: 10rpx;
+  padding: 26rpx 24rpx;
+  min-height: 88rpx;
+  line-height: 36rpx;
+  color: #ecf3ff;
+  font-size: 26rpx;
+  box-sizing: border-box;
+  display: block;
+}
+
+.status-msg { margin-top: 14rpx; font-size: 24rpx; }
+.status-ok { color: #2dd4bf; }
+.status-err { color: #ff6b6b; }
+
+.btn-row { display: flex; gap: 20rpx; margin-top: 24rpx; }
+.btn-test,
+.btn-save,
+.btn-switch,
+.btn-logout {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx;
+  border-radius: 10rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+.btn-test {
+  background: rgba(20, 39, 76, 0.6);
+  border: 1rpx solid rgba(94, 145, 255, 0.4);
+  color: #ecf3ff;
+}
+
+.btn-save,
+.single-btn {
+  background: linear-gradient(135deg, #1274ff, #0fc4e7);
+  border: 1rpx solid rgba(83, 205, 255, 0.5);
+  color: #eafaff;
+}
+
+.single-btn { margin-top: 24rpx; text-align: center; padding: 20rpx; border-radius: 10rpx; font-size: 28rpx; font-weight: 600; }
+.btn-switch {
+  background: rgba(20, 39, 76, 0.6);
+  border: 1rpx solid rgba(94, 145, 255, 0.4);
+  color: #ecf3ff;
+}
+
+.btn-logout {
+  background: rgba(244, 67, 54, 0.1);
+  border: 1rpx solid rgba(244, 67, 54, 0.35);
+  color: #ff6b6b;
+}
+
+.account-row { margin-top: 16rpx; }
+.picker-box {
+  margin-top: 20rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 10rpx;
+  background: rgba(4, 8, 20, 0.7);
+  border: 1rpx solid rgba(94, 145, 255, 0.3);
+  color: #ecf3ff;
+  font-size: 26rpx;
+}
+
+.device-meta { margin-top: 16rpx; }
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16rpx;
+}
+.info-label { font-size: 26rpx; color: #8faad2; }
+.info-value { font-size: 26rpx; color: #ecf3ff; }
+.url-text { font-size: 22rpx; color: #5e91ff; max-width: 400rpx; word-break: break-all; }

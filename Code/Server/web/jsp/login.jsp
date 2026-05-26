@@ -12,9 +12,8 @@
     <div class="bg-orb orb-a"></div>
     <div class="bg-orb orb-b"></div>
     <section id="authCard" class="auth-card">
-        <p class="brand-badge">Gas Sentinel</p>
         <h1>智检红外</h1>
-        <p id="subtitle" class="muted">计算机设计大赛 · 迭代一 Web 端</p>
+        <p id="subtitle" class="muted"></p>
 
         <div class="mode-tabs">
             <button id="loginTab" type="button" class="mode-tab mode-tab--active">登录</button>

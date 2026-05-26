@@ -34,6 +34,8 @@ public class LoginServlet extends HttpServlet {
             session.setAttribute("username", user.getUsername());
             Map<String, Object> data = new LinkedHashMap<>();
             data.put("token", session.getId());
+            data.put("userId", user.getId());
+            data.put("username", user.getUsername());
             ResponseUtil.writeSuccess(response, "登录成功", data);
         } catch (IllegalArgumentException e) {
             ResponseUtil.writeFail(response, 400, e.getMessage());

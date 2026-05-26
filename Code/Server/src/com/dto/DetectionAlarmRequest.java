@@ -1,5 +1,8 @@
 package com.dto;
 
+import com.model.AlarmRecord;
+import java.util.List;
+
 public class DetectionAlarmRequest {
     private Long userId;
     private String deviceName;
@@ -7,6 +10,10 @@ public class DetectionAlarmRequest {
     private String clipPath;
     private String leakRegion;
     private double confidence;
+    private Double estimatedEmissionKgPerHour;
+    private Double emissionUncertaintyKgPerHour;
+    private String quantDetail;
+    private List<AlarmRecord.AlarmFrameRecord> frames;
 
     public DetectionAlarmRequest() {
     }
@@ -57,5 +64,37 @@ public class DetectionAlarmRequest {
 
     public void setConfidence(double confidence) {
         this.confidence = confidence;
+    }
+
+    public Double getEstimatedEmissionKgPerHour() {
+        return estimatedEmissionKgPerHour;
+    }
+
+    public void setEstimatedEmissionKgPerHour(Double estimatedEmissionKgPerHour) {
+        this.estimatedEmissionKgPerHour = estimatedEmissionKgPerHour;
+    }
+
+    public Double getEmissionUncertaintyKgPerHour() {
+        return emissionUncertaintyKgPerHour;
+    }
+
+    public void setEmissionUncertaintyKgPerHour(Double emissionUncertaintyKgPerHour) {
+        this.emissionUncertaintyKgPerHour = emissionUncertaintyKgPerHour;
+    }
+
+    public String getQuantDetail() {
+        return quantDetail;
+    }
+
+    public void setQuantDetail(String quantDetail) {
+        this.quantDetail = quantDetail;
+    }
+
+    public List<AlarmRecord.AlarmFrameRecord> getFrames() {
+        return frames;
+    }
+
+    public void setFrames(List<AlarmRecord.AlarmFrameRecord> frames) {
+        this.frames = frames;
     }
 }

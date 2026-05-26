@@ -1,0 +1,127 @@
+.page-header { padding: 32rpx 24rpx 8rpx; }
+.page-title { font-size: 40rpx; font-weight: 700; color: #ecf3ff; display: block; }
+.page-sub { font-size: 24rpx; color: #5e91ff; display: block; margin-top: 6rpx; }
+
+.alarm-card { margin-bottom: 0; }
+
+.alarm-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16rpx;
+}
+
+.alarm-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  flex: 1;
+}
+
+.warn-icon {
+  font-size: 28rpx;
+}
+
+.alarm-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #ffe3a1;
+}
+
+.alarm-time {
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  color: #8faad2;
+}
+
+.alarm-grid {
+  display: grid;
+  gap: 16rpx;
+  margin-top: 18rpx;
+}
+
+.alarm-block {
+  background: rgba(10, 26, 56, 0.5);
+  border: 1rpx solid rgba(95, 141, 227, 0.24);
+  border-radius: 14rpx;
+  padding: 18rpx;
+}
+
+.alarm-block-title {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #e6f1ff;
+}
+
+.alarm-block-body {
+  margin-top: 12rpx;
+  display: grid;
+  gap: 8rpx;
+  font-size: 24rpx;
+  color: #cfe2ff;
+}
+
+.frame-strip {
+  width: 100%;
+  margin-top: 12rpx;
+  white-space: nowrap;
+}
+
+.frame-track {
+  display: flex;
+  gap: 16rpx;
+}
+
+.frame-card {
+  width: 240rpx;
+  flex: 0 0 240rpx;
+  background: rgba(8, 20, 43, 0.72);
+  border: 1rpx solid rgba(84, 138, 232, 0.28);
+  border-radius: 12rpx;
+  padding: 12rpx;
+}
+
+.frame-image {
+  width: 100%;
+  height: 140rpx;
+  border-radius: 10rpx;
+  border: 1rpx solid rgba(102, 162, 255, 0.35);
+}
+
+.frame-meta {
+  margin-top: 10rpx;
+  display: grid;
+  gap: 6rpx;
+  font-size: 22rpx;
+  color: #cfe2ff;
+}
+
+.review-row {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+
+.btn-confirm,
+.btn-reject {
+  flex: 1;
+  height: 72rpx;
+  line-height: 72rpx;
+  border-radius: 12rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  border: none;
+  padding: 0;
+}
+
+.btn-confirm {
+  background: rgba(50, 210, 140, 0.2);
+  color: #6fffc0;
+  border: 1rpx solid rgba(50, 210, 140, 0.5);
+}
+
+.btn-reject {
+  background: rgba(160, 160, 180, 0.15);
+  color: #b0b8cc;
+  border: 1rpx solid rgba(160, 160, 180, 0.4);
+}
